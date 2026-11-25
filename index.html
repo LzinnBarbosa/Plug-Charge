@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gêmeo Digital WPT - Plug & Charge</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gêmeo Digital WPT - Plug & Charge (Protótipo Real)</title>
     <style>
         :root {
             --primary: #00f2ff;
@@ -15,14 +15,28 @@
             --text-muted: #94a3b8;
         }
 
-        * { box-sizing: border-box; }
-        body {
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
             margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
             overflow: hidden;
             background: #09111e;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             color: #f8fafc;
             user-select: none;
+            overscroll-behavior: none;
+        }
+
+        canvas {
+            display: block;
+            touch-action: none;
         }
 
         /* ============================================================
@@ -36,6 +50,8 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            padding: 20px;
+            text-align: center;
             z-index: 2500;
             transition: opacity 0.65s ease, visibility 0.65s ease;
         }
@@ -48,7 +64,7 @@
 
         .splash-track-box {
             position: relative;
-            width: 340px;
+            width: min(340px, 88vw);
             height: 120px;
             overflow: hidden;
             margin-bottom: 14px;
@@ -98,23 +114,23 @@
         }
 
         .splash-title {
-            font-size: 14px;
+            font-size: clamp(12.5px, 3.6vw, 14px);
             font-weight: 800;
-            letter-spacing: 2px;
+            letter-spacing: 1.8px;
             color: var(--primary);
             text-transform: uppercase;
             margin-bottom: 6px;
         }
 
         .splash-sub {
-            font-size: 12px;
+            font-size: clamp(11px, 3vw, 12px);
             color: var(--text-muted);
             margin-bottom: 16px;
             font-family: 'Consolas', monospace;
         }
 
         .splash-bar-bg {
-            width: 280px;
+            width: min(280px, 82vw);
             height: 6px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 999px;
@@ -146,10 +162,11 @@
            PAINEL DE MONITORAMENTO RETRÁTIL (HUD ESQUERDO)
            ============================================================ */
         #ui-panel {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            width: 386px;
+            position: fixed;
+            top: max(20px, env(safe-area-inset-top));
+            left: max(20px, env(safe-area-inset-left));
+            width: 392px;
+            max-width: calc(100vw - 40px);
             background: var(--panel);
             border: 1px solid var(--border);
             border-radius: 14px;
@@ -168,9 +185,9 @@
 
         /* Pílula compacta para restaurar o painel quando oculto */
         #hud-restore-pill {
-            position: absolute;
-            top: 20px;
-            left: 20px;
+            position: fixed;
+            top: max(20px, env(safe-area-inset-top));
+            left: max(20px, env(safe-area-inset-left));
             background: rgba(12, 19, 34, 0.94);
             border: 1px solid var(--primary);
             border-radius: 999px;
@@ -205,6 +222,7 @@
             border-radius: 50%;
             background: var(--danger);
             box-shadow: 0 0 8px var(--danger);
+            flex-shrink: 0;
         }
 
         .pill-title {
@@ -213,6 +231,7 @@
             color: var(--primary);
             letter-spacing: 0.8px;
             text-transform: uppercase;
+            white-space: nowrap;
         }
 
         .pill-dist {
@@ -223,12 +242,14 @@
             background: rgba(255, 255, 255, 0.08);
             padding: 2px 8px;
             border-radius: 999px;
+            white-space: nowrap;
         }
 
         .pill-action {
             font-size: 11px;
             color: var(--text-muted);
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .panel-header {
@@ -242,17 +263,18 @@
         }
 
         h1 {
-            font-size: 12.5px;
+            font-size: 12px;
             color: var(--primary);
             text-transform: uppercase;
             margin: 0;
-            letter-spacing: 1.2px;
+            letter-spacing: 1.1px;
         }
 
         .header-actions {
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-shrink: 0;
         }
 
         .badge-version {
@@ -288,11 +310,12 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 6px;
             margin-bottom: 9px;
             font-size: 13px;
         }
 
-        .label { color: var(--text-muted); }
+        .label { color: var(--text-muted); white-space: nowrap; }
 
         .value {
             font-family: 'Consolas', 'Courier New', monospace;
@@ -306,6 +329,7 @@
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
+            white-space: nowrap;
         }
 
         .pill-ok { background: rgba(0, 230, 118, 0.16); color: var(--success); border: 1px solid rgba(0, 230, 118, 0.4); }
@@ -377,8 +401,8 @@
            ============================================================ */
         #floating-car-widget {
             position: fixed;
-            bottom: 26px;
-            right: 26px;
+            bottom: max(26px, env(safe-area-inset-bottom));
+            right: max(26px, env(safe-area-inset-right));
             z-index: 900;
             touch-action: none;
         }
@@ -420,7 +444,7 @@
             position: absolute;
             bottom: 74px;
             right: 0;
-            width: 272px;
+            width: min(295px, calc(100vw - 24px));
             background: rgba(12, 19, 34, 0.96);
             border: 1px solid var(--border);
             border-radius: 14px;
@@ -508,9 +532,10 @@
            ============================================================ */
         #toast-container {
             position: fixed;
-            top: 20px;
-            right: 20px;
+            top: max(20px, env(safe-area-inset-top));
+            right: max(20px, env(safe-area-inset-right));
             width: 356px;
+            max-width: calc(100vw - 24px);
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -640,6 +665,18 @@
             transform-origin: left;
             transform: scaleX(1);
         }
+
+        @media (max-width: 640px) {
+            #ui-panel {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                width: auto;
+                max-width: none;
+                padding: 12px;
+            }
+            .metric { font-size: 12px; margin-bottom: 6px; }
+        }
     </style>
 </head>
 <body>
@@ -682,8 +719,8 @@
             </div>
             <div class="splash-road"></div>
         </div>
-        <div class="splash-title">Carregando Simulação WPT Plug & Charge</div>
-        <div id="splash-status-text" class="splash-sub">Renderizando cenário urbano e veículo elétrico...</div>
+        <div class="splash-title">Eletroposto Plug & Charge • Carregando</div>
+        <div id="splash-status-text" class="splash-sub">Preparando ambiente 3D e conexão direta com ESP32-S3...</div>
         <div class="splash-bar-bg">
             <div id="splash-bar-fill"></div>
         </div>
@@ -692,15 +729,15 @@
     <!-- Pílula Compacta para Restaurar o Card quando Oculto -->
     <div id="hud-restore-pill" onclick="alternarVisibilidadePainel(true)" title="Clique para expandir o painel de monitoramento">
         <span id="pill-status-dot" class="pill-dot"></span>
-        <span class="pill-title">WPT • HC-SR04</span>
-        <span id="pill-dist-badge" class="pill-dist">3.50 m</span>
+        <span class="pill-title">PLUG & CHARGE • VAGA 01</span>
+        <span id="pill-dist-badge" class="pill-dist">350.0 cm</span>
         <span class="pill-action">Mostrar ▾</span>
     </div>
 
     <!-- Painel de Monitoramento Real (Retrátil) -->
     <div id="ui-panel">
         <div class="panel-header">
-            <h1>Monitoramento WPT • HC-SR04</h1>
+            <h1>Plug & Charge • Vaga 01</h1>
             <div class="header-actions">
                 <span class="badge-version">PROTÓTIPO REAL</span>
                 <button class="btn-hide-panel" onclick="alternarVisibilidadePainel(false)" title="Ocultar painel de monitoramento">Ocultar</button>
@@ -717,7 +754,7 @@
         </div>
         <div class="metric">
             <span class="label">Distância HC-SR04:</span>
-            <span id="dist-val" class="value" style="color: var(--primary);">3.50 m</span>
+            <span id="dist-val" class="value" style="color: var(--primary);">350.0 cm</span>
         </div>
         <div class="metric">
             <span class="label">LEDs Módulo Indutor:</span>
@@ -746,9 +783,9 @@
         <div class="slider-section">
             <div class="slider-header">
                 <span>Simular Distância HC-SR04 (Teste Local)</span>
-                <span style="color: var(--primary);">Alvo: ≤ 0.48 m</span>
+                <span style="color: var(--primary);">Alvo: ≤ 48.0 cm</span>
             </div>
-            <input type="range" id="sim-dist-slider" min="0.40" max="3.50" step="0.01" value="3.50" oninput="processarDistancia(this.value)">
+            <input type="range" id="sim-dist-slider" min="5.0" max="350.0" step="1.0" value="350.0" oninput="processarDistancia(this.value)">
         </div>
     </div>
 
@@ -760,16 +797,19 @@
                 <span class="cam-menu-hint">Arraste o carro</span>
             </div>
             <button id="btn-cam-geral" class="cam-option-btn active-cam" onclick="definirCamera('geral')">
-                <span>🏙️</span> Vista Geral do Eletroposto
-            </button>
-            <button id="btn-cam-sensor" class="cam-option-btn" onclick="definirCamera('sensor')">
-                <span>📡</span> Foco Sensor HC-SR04
+                <span>⛽</span> Vista Geral Plug & Charge (3 Vagas)
             </button>
             <button id="btn-cam-acoplamento" class="cam-option-btn" onclick="definirCamera('acoplamento')">
-                <span>⚡</span> Vista Acoplamento (Base / Receptor)
+                <span>⚡</span> Módulo Receptor (Sob o Carro)
+            </button>
+            <button id="btn-cam-sensor" class="cam-option-btn" onclick="definirCamera('sensor')">
+                <span>📡</span> Foco Sensor HC-SR04 (Totem Central)
+            </button>
+            <button id="btn-cam-esp32" class="cam-option-btn" onclick="definirCamera('esp32')">
+                <span>🔌</span> Placa ESP32-S3 Física (Totem)
             </button>
             <button id="btn-cam-poste" class="cam-option-btn" onclick="definirCamera('poste')">
-                <span>🔌</span> Rede Elétrica & Poste
+                <span>🏗️</span> Rede Elétrica & Transformador (BR)
             </button>
             <button class="cam-option-btn" onclick="alternarVisibilidadePainel()">
                 <span>📊</span> Mostrar / Ocultar Painel HUD
@@ -796,9 +836,18 @@
 
     <canvas id="totem-screen-canvas" width="512" height="256" style="display: none;"></canvas>
 
+    <!-- Three.js Core + Loaders + Pós-Processamento Oficial (Bloom + SMAA) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SMAAShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SMAAPass.js"></script>
     <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 
     <script>
@@ -818,15 +867,15 @@
         function finalizarSplash() {
             if (cenaPronta) return;
             cenaPronta = true;
-            atualizarProgressoSplash(100, "Ambiente pronto! Iniciando monitoramento...");
+            atualizarProgressoSplash(100, "Eletroposto Plug & Charge pronto! Aguardando ESP32-S3...");
             const decorrido = performance.now() - splashInicio;
-            const esperaMinima = Math.max(0, 1450 - decorrido);
+            const esperaMinima = Math.max(0, 1100 - decorrido);
             setTimeout(() => {
                 document.getElementById("loading-splash").classList.add("hidden");
             }, esperaMinima);
         }
 
-        atualizarProgressoSplash(30, "Gerando infraestrutura urbana e rede elétrica...");
+        atualizarProgressoSplash(30, "Renderizando 3 subestações WPT, fachada e rede elétrica...");
 
         // ============================================================
         // 2. CONTROLE DE OCULTAR / RESTAURAR CARD DE MONITORAMENTO
@@ -856,7 +905,7 @@
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
-                const ctx = AudioCtx();
+                const ctx = new AudioCtx();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = "sine";
@@ -883,9 +932,9 @@
 
         function exibirNotificacao({ titulo, subtitulo, descricao, tipo = "success", icone = "✓", duracao = 5000 }) {
             const container = document.getElementById("toast-container");
+            const maxToasts = window.innerWidth <= 640 ? 2 : 3;
 
-            // Limita a no máximo 3 notificações simultâneas na tela
-            while (container.children.length >= 3) {
+            while (container.children.length >= maxToasts) {
                 container.removeChild(container.firstElementChild);
             }
 
@@ -929,6 +978,15 @@
         // ============================================================
         // 4. ABA FLUTUANTE ARRASTÁVEL COM ÍCONE DE CARRO
         // ============================================================
+        let widgetFoiArrastado = false;
+        function manterWidgetDentroDaTela() {
+            const widget = document.getElementById("floating-car-widget");
+            if (!widget || !widgetFoiArrastado) return;
+            const rect = widget.getBoundingClientRect();
+            widget.style.left = Math.min(Math.max(10, rect.left), Math.max(10, window.innerWidth - widget.offsetWidth - 10)) + "px";
+            widget.style.top = Math.min(Math.max(10, rect.top), Math.max(10, window.innerHeight - widget.offsetHeight - 10)) + "px";
+        }
+
         (function configurarWidgetFlutuante() {
             const widget = document.getElementById("floating-car-widget");
             const btn = document.getElementById("floating-car-btn");
@@ -941,14 +999,15 @@
 
             function ajustarDirecaoMenu() {
                 const rect = widget.getBoundingClientRect();
-                if (rect.top < 310) {
+                const offsetH = btn.offsetHeight + 10;
+                if (rect.top < 340) {
                     menu.style.bottom = "auto";
-                    menu.style.top = "74px";
+                    menu.style.top = offsetH + "px";
                 } else {
                     menu.style.top = "auto";
-                    menu.style.bottom = "74px";
+                    menu.style.bottom = offsetH + "px";
                 }
-                if (rect.left < 230) {
+                if (rect.left < 240) {
                     menu.style.right = "auto";
                     menu.style.left = "0";
                 } else {
@@ -974,6 +1033,7 @@
                 const dy = e.clientY - startY;
                 if (Math.hypot(dx, dy) > 6) moveu = true;
                 if (moveu) {
+                    widgetFoiArrastado = true;
                     const maxLeft = window.innerWidth - widget.offsetWidth - 10;
                     const maxTop = window.innerHeight - widget.offsetHeight - 10;
                     const novoLeft = Math.min(Math.max(10, origLeft + dx), maxLeft);
@@ -998,20 +1058,27 @@
                     btn.classList.toggle("menu-open", aberto);
                 }
             });
+
+            document.addEventListener("pointerdown", (e) => {
+                if (!widget.contains(e.target) && menu.classList.contains("open")) {
+                    menu.classList.remove("open");
+                    btn.classList.remove("menu-open");
+                }
+            });
         })();
 
         // ============================================================
-        // 5. PARÂMETROS REAIS DO PROTÓTIPO E COMUNICAÇÃO MQTT
+        // 5. PARÂMETROS REAIS DO PROTÓTIPO E COMUNICAÇÃO MQTT (EM CM)
         // ============================================================
         const MQTT_BROKER_WSS  = "wss://broker.hivemq.com:8884/mqtt";
         const TOPIC_DIST       = "lzinnbarbosa/plugcharge/dist";
         const TOPIC_STATUS     = "lzinnbarbosa/plugcharge/status";
 
-        const DIST_DETECCAO    = 2.50;
-        const DIST_ALINHADO    = 0.48;
-        const DIST_SAIDA_ZONA  = 0.60;
+        const DIST_DETECCAO    = 250.0; // cm
+        const DIST_ALINHADO    = 48.0;  // cm (deve ser igual ao DIST_ALINHADO do ESP32)
+        const DIST_SAIDA_ZONA  = 60.0;  // cm
 
-        let distance = 3.50;
+        let distance = 350.0; // agora armazenada em cm
         let notificacaoPosicaoEnviada = false;
         let mqttNotificado = false;
         let espOnline = false;
@@ -1019,50 +1086,108 @@
         let modoCameraAtual = "geral";
 
         // ============================================================
-        // 6. CENA 3D PBR DE ALTA NITIDEZ (THREE.JS)
+        // 6. CENA 3D FOTORREALISTA + PÓS-PROCESSAMENTO (BLOOM + SMAA)
         // ============================================================
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x93c9ea);
-        scene.fog = new THREE.FogExp2(0x93c9ea, 0.010);
+        scene.fog = new THREE.FogExp2(0xd8e8f5, 0.0042);
 
-        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.01, 250);
-        camera.position.set(10.2, 5.8, 12.2);
+        // Near ajustado de 0.01 para 0.14 + logarithmicDepthBuffer para eliminar Z-fighting ao afastar/girar
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.14, 360);
+        camera.position.set(10.8, 5.8, 13.0);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            powerPreference: "high-performance",
+            logarithmicDepthBuffer: true
+        });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.08;
+        renderer.toneMappingExposure = 1.02;
+        renderer.physicallyCorrectLights = true;
         document.body.appendChild(renderer.domElement);
 
         const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
-        (function gerarMapaAmbientePBR() {
+        // Pós-Processamento Oficial Three.js (Bloom sutil para LEDs + SMAA anti-serrilhado)
+        let composer = null;
+        if (THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass) {
+            composer = new THREE.EffectComposer(renderer);
+            const renderPass = new THREE.RenderPass(scene, camera);
+            composer.addPass(renderPass);
+
+            const bloomPass = new THREE.UnrealBloomPass(
+                new THREE.Vector2(window.innerWidth, window.innerHeight),
+                0.28,
+                0.45,
+                0.88
+            );
+            composer.addPass(bloomPass);
+
+            if (THREE.SMAAPass) {
+                const smaaPass = new THREE.SMAAPass(
+                    window.innerWidth * renderer.getPixelRatio(),
+                    window.innerHeight * renderer.getPixelRatio()
+                );
+                composer.addPass(smaaPass);
+            }
+        }
+
+        (function gerarCeuEAmbienteHDRI() {
+            const skyCanvas = document.createElement("canvas");
+            skyCanvas.width = 2048;
+            skyCanvas.height = 1024;
+            const ctx = skyCanvas.getContext("2d");
+
+            const grad = ctx.createLinearGradient(0, 0, 0, 1024);
+            grad.addColorStop(0.00, "#1d4ed8");
+            grad.addColorStop(0.26, "#3b82f6");
+            grad.addColorStop(0.46, "#93c5fd");
+            grad.addColorStop(0.50, "#e0f2fe");
+            grad.addColorStop(0.51, "#64748b");
+            grad.addColorStop(1.00, "#334155");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 2048, 1024);
+
+            const sunGrad = ctx.createRadialGradient(1420, 260, 8, 1420, 260, 260);
+            sunGrad.addColorStop(0.0, "rgba(255, 253, 240, 1.0)");
+            sunGrad.addColorStop(0.15, "rgba(254, 249, 195, 0.7)");
+            sunGrad.addColorStop(0.5, "rgba(254, 240, 138, 0.18)");
+            sunGrad.addColorStop(1.0, "rgba(254, 240, 138, 0.0)");
+            ctx.fillStyle = sunGrad;
+            ctx.fillRect(1100, 0, 640, 520);
+
+            for (let c = 0; c < 42; c++) {
+                const cx = Math.random() * 2048;
+                const cy = 180 + Math.random() * 280;
+                const puffs = 6 + Math.floor(Math.random() * 8);
+                for (let p = 0; p < puffs; p++) {
+                    const px = cx + (Math.random() - 0.5) * 180;
+                    const py = cy + (Math.random() - 0.5) * 32;
+                    const r = 35 + Math.random() * 65;
+                    const cGrad = ctx.createRadialGradient(px, py - r * 0.2, r * 0.1, px, py, r);
+                    cGrad.addColorStop(0.0, "rgba(255, 255, 255, 0.65)");
+                    cGrad.addColorStop(0.6, "rgba(241, 245, 249, 0.28)");
+                    cGrad.addColorStop(1.0, "rgba(226, 232, 240, 0.0)");
+                    ctx.fillStyle = cGrad;
+                    ctx.beginPath();
+                    ctx.arc(px, py, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const envTex = new THREE.CanvasTexture(skyCanvas);
+            envTex.mapping = THREE.EquirectangularReflectionMapping;
+            envTex.encoding = THREE.sRGBEncoding;
+
             const pmrem = new THREE.PMREMGenerator(renderer);
             pmrem.compileEquirectangularShader();
-            const envScene = new THREE.Scene();
-            const skyDome = new THREE.Mesh(
-                new THREE.SphereGeometry(40, 24, 16),
-                new THREE.MeshBasicMaterial({ color: 0xdbeafe, side: THREE.BackSide })
-            );
-            const groundBounce = new THREE.Mesh(
-                new THREE.CircleGeometry(40, 24),
-                new THREE.MeshBasicMaterial({ color: 0x334155 })
-            );
-            groundBounce.rotation.x = -Math.PI / 2;
-            groundBounce.position.y = -4;
-            const sunPanel = new THREE.Mesh(
-                new THREE.PlaneGeometry(25, 25),
-                new THREE.MeshBasicMaterial({ color: 0xffffff })
-            );
-            sunPanel.position.set(15, 25, 12);
-            sunPanel.lookAt(0, 0, 0);
-            envScene.add(skyDome, groundBounce, sunPanel);
+            const envRT = pmrem.fromEquirectangular(envTex);
 
-            const envRT = pmrem.fromScene(envScene, 0.04);
+            scene.background = envTex;
             scene.environment = envRT.texture;
             pmrem.dispose();
         })();
@@ -1070,34 +1195,45 @@
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.07;
-        controls.maxPolarAngle = Math.PI * 0.495;
+        controls.minDistance = 0.35;
+        controls.maxDistance = 45.0;
+        controls.maxPolarAngle = Math.PI / 2 - 0.025;
         controls.target.set(0, 1.1, 1.8);
 
-        const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x3f4e3c, 0.72);
-        hemiLight.position.set(0, 30, 0);
+        function ajustarEnquadramentoResponsivo(posBase, alvo, fatorMaximo = 1.55) {
+            const aspect = camera.aspect || (window.innerWidth / window.innerHeight);
+            if (aspect >= 1.0) return posBase.clone();
+            const fator = Math.min(fatorMaximo, Math.max(1.06, 0.88 / aspect));
+            const dir = posBase.clone().sub(alvo);
+            return alvo.clone().addScaledVector(dir, fator);
+        }
+
+        const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3f4e3c, 1.35);
+        hemiLight.position.set(0, 40, 0);
         scene.add(hemiLight);
 
-        const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
-        sunLight.position.set(16, 28, 14);
+        const sunLight = new THREE.DirectionalLight(0xfffbeb, 3.4);
+        sunLight.position.set(18, 32, 16);
         sunLight.castShadow = true;
         sunLight.shadow.mapSize.width = 2048;
         sunLight.shadow.mapSize.height = 2048;
         sunLight.shadow.camera.near = 2;
-        sunLight.shadow.camera.far = 75;
-        const dShadow = 18;
+        sunLight.shadow.camera.far = 95;
+        const dShadow = 26;
         sunLight.shadow.camera.left = -dShadow;
         sunLight.shadow.camera.right = dShadow;
         sunLight.shadow.camera.top = dShadow;
         sunLight.shadow.camera.bottom = -dShadow;
-        sunLight.shadow.bias = -0.0005;
+        sunLight.shadow.bias = -0.0004;
+        sunLight.shadow.normalBias = 0.02;
         scene.add(sunLight);
 
-        const underCarLight = new THREE.PointLight(0xffffff, 1.1, 4.5);
-        underCarLight.position.set(0, -0.35, 2.0);
+        const underCarLight = new THREE.PointLight(0xffffff, 2.8, 5.0);
+        underCarLight.position.set(0, 0.02, 2.0);
         scene.add(underCarLight);
 
         // ============================================================
-        // 7. TEXTURAS PBR & URBANISMO BRASILEIRO (POSTES DUPLO T)
+        // 7. TEXTURAS PBR (ASFALTO, PISO INTERTRAVADO, GRAMA, CASCA)
         // ============================================================
         function configurarTextura(canvas, repX, repY, isSRGB = true) {
             const tex = new THREE.CanvasTexture(canvas);
@@ -1109,75 +1245,89 @@
             return tex;
         }
 
-        function criarTexturasAsfalto() {
+        function criarTexturasAsfaltoRealista(repX, repY) {
+            const c = document.createElement("canvas");
+            c.width = 1024; c.height = 1024;
+            const ctx = c.getContext("2d");
+
+            const rCanvas = document.createElement("canvas");
+            rCanvas.width = 1024; rCanvas.height = 1024;
+            const rCtx = rCanvas.getContext("2d");
+
+            ctx.fillStyle = "#23272e";
+            ctx.fillRect(0, 0, 1024, 1024);
+
+            rCtx.fillStyle = "#dcdcdc";
+            rCtx.fillRect(0, 0, 1024, 1024);
+
+            for (let i = 0; i < 85000; i++) {
+                const x = Math.random() * 1024;
+                const y = Math.random() * 1024;
+                const v = 22 + Math.floor(Math.random() * 54);
+                ctx.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+                ctx.fillRect(x, y, 1.8, 1.8);
+
+                if (i % 4 === 0) {
+                    const rv = 175 + Math.floor(Math.random() * 75);
+                    rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+                    rCtx.fillRect(x, y, 2, 2);
+                }
+            }
+
+            return {
+                map: configurarTextura(c, repX, repY, true),
+                bumpMap: configurarTextura(c, repX, repY, false),
+                roughnessMap: configurarTextura(rCanvas, repX, repY, false)
+            };
+        }
+
+        function criarTexturasCalcadaPaver(repX, repY) {
+            const c = document.createElement("canvas");
+            c.width = 1024; c.height = 1024;
+            const ctx = c.getContext("2d");
+
+            ctx.fillStyle = "#8a9099";
+            ctx.fillRect(0, 0, 1024, 1024);
+
+            const cols = 8, rows = 16;
+            const w = 1024 / cols, h = 1024 / rows;
+
+            for (let r = 0; r < rows; r++) {
+                const offset = (r % 2) * (w * 0.5);
+                for (let col = -1; col <= cols; col++) {
+                    const x = col * w + offset + 3;
+                    const y = r * h + 3;
+                    const tom = 182 + Math.floor((Math.random() - 0.5) * 24);
+                    ctx.fillStyle = `rgb(${tom}, ${tom - 2}, ${tom - 6})`;
+                    ctx.fillRect(x, y, w - 6, h - 6);
+                }
+            }
+
+            return {
+                map: configurarTextura(c, repX, repY, true),
+                bumpMap: configurarTextura(c, repX, repY, false)
+            };
+        }
+
+        function criarTexturasGrama(repX, repY) {
             const c = document.createElement("canvas");
             c.width = 512; c.height = 512;
             const ctx = c.getContext("2d");
-            ctx.fillStyle = "#262a30";
+            ctx.fillStyle = "#2e5c26";
             ctx.fillRect(0, 0, 512, 512);
+            const tons = ["#38702e", "#244a1e", "#468239", "#3c722d", "#528c3e"];
             for (let i = 0; i < 28000; i++) {
                 const x = Math.random() * 512, y = Math.random() * 512;
-                const v = 25 + Math.floor(Math.random() * 48);
-                ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
-                ctx.fillRect(x, y, 1.5, 1.5);
-            }
-            const grad = ctx.createLinearGradient(0, 0, 512, 0);
-            grad.addColorStop(0.0, "rgba(0,0,0,0)");
-            grad.addColorStop(0.32, "rgba(10,12,15,0.22)");
-            grad.addColorStop(0.50, "rgba(255,255,255,0.02)");
-            grad.addColorStop(0.68, "rgba(10,12,15,0.22)");
-            grad.addColorStop(1.0, "rgba(0,0,0,0)");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 512, 512);
-            return {
-                map: configurarTextura(c, 6, 18, true),
-                bumpMap: configurarTextura(c, 6, 18, false)
-            };
-        }
-
-        function criarTexturasCalcada() {
-            const c = document.createElement("canvas");
-            c.width = 512; c.height = 512;
-            const ctx = c.getContext("2d");
-            ctx.fillStyle = "#b5bac2";
-            ctx.fillRect(0, 0, 512, 512);
-            for (let i = 0; i < 16000; i++) {
-                const x = Math.random() * 512, y = Math.random() * 512;
-                const v = 160 + Math.floor(Math.random() * 40);
-                ctx.fillStyle = `rgb(${v},${v},${v - 3})`;
-                ctx.fillRect(x, y, 2, 2);
-            }
-            ctx.strokeStyle = "#7c828d";
-            ctx.lineWidth = 4;
-            for (let pos = 0; pos <= 512; pos += 128) {
-                ctx.beginPath(); ctx.moveTo(pos, 0); ctx.lineTo(pos, 512); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(0, pos); ctx.lineTo(512, pos); ctx.stroke();
-            }
-            return {
-                map: configurarTextura(c, 5, 24, true),
-                bumpMap: configurarTextura(c, 5, 24, false)
-            };
-        }
-
-        function criarTexturasGrama() {
-            const c = document.createElement("canvas");
-            c.width = 512; c.height = 512;
-            const ctx = c.getContext("2d");
-            ctx.fillStyle = "#2d5a27";
-            ctx.fillRect(0, 0, 512, 512);
-            const tons = ["#366b2f", "#24491f", "#457d38", "#3b6e2c", "#528a3e"];
-            for (let i = 0; i < 24000; i++) {
-                const x = Math.random() * 512, y = Math.random() * 512;
                 ctx.strokeStyle = tons[i % tons.length];
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.5;
                 ctx.beginPath();
                 ctx.moveTo(x, y);
-                ctx.lineTo(x + (Math.random() - 0.5) * 4, y - 4 - Math.random() * 6);
+                ctx.lineTo(x + (Math.random() - 0.5) * 5, y - 5 - Math.random() * 7);
                 ctx.stroke();
             }
             return {
-                map: configurarTextura(c, 8, 30, true),
-                bumpMap: configurarTextura(c, 8, 30, false)
+                map: configurarTextura(c, repX, repY, true),
+                bumpMap: configurarTextura(c, repX, repY, false)
             };
         }
 
@@ -1185,23 +1335,23 @@
             const c = document.createElement("canvas");
             c.width = 256; c.height = 256;
             const ctx = c.getContext("2d");
-            ctx.fillStyle = "#4a3525";
+            ctx.fillStyle = "#483323";
             ctx.fillRect(0, 0, 256, 256);
-            for (let i = 0; i < 1200; i++) {
+            for (let i = 0; i < 1600; i++) {
                 const x = Math.random() * 256, y = Math.random() * 256;
-                ctx.fillStyle = i % 2 === 0 ? "#362519" : "#5e4532";
-                ctx.fillRect(x, y, 2, 14 + Math.random() * 18);
+                ctx.fillStyle = i % 2 === 0 ? "#2e2015" : "#5c4330";
+                ctx.fillRect(x, y, 2, 16 + Math.random() * 20);
             }
-            return configurarTextura(c, 2, 3, true);
+            return configurarTextura(c, 2, 4, true);
         }
 
-        function criarTexturaPisoTatil() {
+        function criarTexturaPisoTatil(repX, repY) {
             const c = document.createElement("canvas");
             c.width = 128; c.height = 128;
             const ctx = c.getContext("2d");
             ctx.fillStyle = "#eab308";
             ctx.fillRect(0, 0, 128, 128);
-            ctx.fillStyle = "#ca8a04";
+            ctx.fillStyle = "#b45309";
             for (let y = 16; y < 128; y += 32) {
                 for (let x = 16; x < 128; x += 32) {
                     ctx.beginPath();
@@ -1209,443 +1359,269 @@
                     ctx.fill();
                 }
             }
-            return configurarTextura(c, 2, 95, true);
+            return configurarTextura(c, repX, repY, true);
         }
 
-        const texAsfalto   = criarTexturasAsfalto();
-        const texCalcada   = criarTexturasCalcada();
-        const texGrama     = criarTexturasGrama();
-        const texCasca     = criarTexturaCasca();
-        const texPisoTatil = criarTexturaPisoTatil();
+        const texAsfaltoPatio = criarTexturasAsfaltoRealista(6, 5);
+        const texAsfaltoRua   = criarTexturasAsfaltoRealista(36, 3);
+        const texCalcada      = criarTexturasCalcadaPaver(14, 8);
+        const texGrama        = criarTexturasGrama(60, 60);
+        const texCasca        = criarTexturaCasca();
+        const texPisoTatilH   = criarTexturaPisoTatil(180, 2);
 
-        const pista = new THREE.Mesh(
-            new THREE.PlaneGeometry(16, 52),
+        // ============================================================
+        // 8. TERRENO URBANO CONTÍNUO + PÁTIO DO POSTO "PLUG & CHARGE"
+        // ============================================================
+        const gramaMat = new THREE.MeshStandardMaterial({
+            map: texGrama.map,
+            bumpMap: texGrama.bumpMap,
+            bumpScale: 0.03,
+            roughness: 0.94
+        });
+
+        // Separação vertical ampliada (-0.06) para eliminar qualquer sobreposição com o asfalto
+        const terrenoUrbanoBase = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), gramaMat);
+        terrenoUrbanoBase.rotation.x = -Math.PI / 2;
+        terrenoUrbanoBase.position.set(0, -0.06, 0);
+        terrenoUrbanoBase.receiveShadow = true;
+        scene.add(terrenoUrbanoBase);
+
+        const patioPosto = new THREE.Mesh(
+            new THREE.PlaneGeometry(24, 14),
             new THREE.MeshStandardMaterial({
-                map: texAsfalto.map,
-                bumpMap: texAsfalto.bumpMap,
-                bumpScale: 0.015,
-                roughness: 0.88,
+                map: texAsfaltoPatio.map,
+                bumpMap: texAsfaltoPatio.bumpMap,
+                bumpScale: 0.018,
+                roughnessMap: texAsfaltoPatio.roughnessMap,
+                roughness: 0.90,
                 metalness: 0.05
             })
         );
-        pista.rotation.x = -Math.PI / 2;
-        pista.receiveShadow = true;
-        scene.add(pista);
+        patioPosto.rotation.x = -Math.PI / 2;
+        patioPosto.position.set(0, 0.005, 0.5);
+        patioPosto.receiveShadow = true;
+        scene.add(patioPosto);
+
+        const COMPRIMENTO_AVENIDA = 260;
+        const avenidaFrontal = new THREE.Mesh(
+            new THREE.PlaneGeometry(COMPRIMENTO_AVENIDA, 10.0),
+            new THREE.MeshStandardMaterial({
+                map: texAsfaltoRua.map,
+                bumpMap: texAsfaltoRua.bumpMap,
+                bumpScale: 0.022,
+                roughnessMap: texAsfaltoRua.roughnessMap,
+                roughness: 0.92,
+                metalness: 0.06
+            })
+        );
+        avenidaFrontal.rotation.x = -Math.PI / 2;
+        avenidaFrontal.position.set(0, 0.002, 14.0);
+        avenidaFrontal.receiveShadow = true;
+        scene.add(avenidaFrontal);
+
+        const tintaAmarelaMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.65 });
+        const tintaBrancaMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 });
+
+        [13.9, 14.1].forEach((fz) => {
+            const faixaAmarela = new THREE.Mesh(new THREE.PlaneGeometry(COMPRIMENTO_AVENIDA, 0.11), tintaAmarelaMat);
+            faixaAmarela.rotation.x = -Math.PI / 2;
+            faixaAmarela.position.set(0, 0.014, fz);
+            scene.add(faixaAmarela);
+        });
+
+        function desenharSetaFluxo(x, z, rotY) {
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0.55);
+            shape.lineTo(0.32, 0.12);
+            shape.lineTo(0.12, 0.12);
+            shape.lineTo(0.12, -0.55);
+            shape.lineTo(-0.12, -0.55);
+            shape.lineTo(-0.12, 0.12);
+            shape.lineTo(-0.32, 0.12);
+            shape.closePath();
+
+            const seta = new THREE.Mesh(new THREE.ShapeGeometry(shape), tintaBrancaMat);
+            seta.rotation.x = -Math.PI / 2;
+            seta.rotation.z = rotY;
+            seta.position.set(x, 0.015, z);
+            scene.add(seta);
+        }
+        desenharSetaFluxo(-7.2, 6.2, 0);
+        desenharSetaFluxo(0.0, 6.2, 0);
+        desenharSetaFluxo(7.2, 6.2, Math.PI);
 
         const calcadaMat = new THREE.MeshStandardMaterial({
             map: texCalcada.map,
             bumpMap: texCalcada.bumpMap,
-            bumpScale: 0.01,
-            roughness: 0.82
+            bumpScale: 0.015,
+            roughness: 0.84
         });
-        const meioFioMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.75 });
-        const pisoTatilMat = new THREE.MeshStandardMaterial({ map: texPisoTatil, roughness: 0.7 });
-        const gramaMat = new THREE.MeshStandardMaterial({
-            map: texGrama.map,
-            bumpMap: texGrama.bumpMap,
-            bumpScale: 0.025,
-            roughness: 0.92
-        });
+        const meioFioMat = new THREE.MeshStandardMaterial({ color: 0xa1a8b3, roughness: 0.82 });
+        const pisoTatilMat = new THREE.MeshStandardMaterial({ map: texPisoTatilH, roughness: 0.72 });
 
-        [-1, 1].forEach((lado) => {
-            const calcada = new THREE.Mesh(new THREE.BoxGeometry(10, 0.16, 52), calcadaMat);
-            calcada.position.set(lado * 13.15, 0.08, 0);
-            calcada.receiveShadow = true;
-            scene.add(calcada);
+        [[-69.75, 120.5], [69.75, 120.5]].forEach(([cx, largura]) => {
+            const trechoCalcada = new THREE.Mesh(new THREE.BoxGeometry(largura, 0.16, 1.5), calcadaMat);
+            trechoCalcada.position.set(cx, 0.08, 8.25);
+            trechoCalcada.receiveShadow = true;
+            trechoCalcada.castShadow = true;
+            scene.add(trechoCalcada);
 
-            const meioFio = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 52), meioFioMat);
-            meioFio.position.set(lado * 8.05, 0.09, 0);
-            meioFio.receiveShadow = true;
+            const meioFio = new THREE.Mesh(new THREE.BoxGeometry(largura, 0.18, 0.20), meioFioMat);
+            meioFio.position.set(cx, 0.09, 8.95);
             scene.add(meioFio);
 
-            const pisoTatil = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.012, 51.6), pisoTatilMat);
-            pisoTatil.position.set(lado * 8.42, 0.166, 0);
-            pisoTatil.receiveShadow = true;
-            scene.add(pisoTatil);
-
-            const grama = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.04, 51.2), gramaMat);
-            grama.position.set(lado * 13.8, 0.17, 0);
-            grama.receiveShadow = true;
-            scene.add(grama);
+            const tatil = new THREE.Mesh(new THREE.BoxGeometry(largura, 0.012, 0.36), pisoTatilMat);
+            tatil.position.set(cx, 0.166, 8.55);
+            scene.add(tatil);
         });
 
-        function criarPosteEnergiaBrasil(x, z, lado, comTransformador = false, comRamalTotem = false) {
-            const posteGroup = new THREE.Group();
-            posteGroup.position.set(x, 0.16, z);
-
-            const concretoMat = new THREE.MeshStandardMaterial({
-                color: 0xa8afb8,
-                bumpMap: texCalcada.bumpMap,
-                bumpScale: 0.008,
-                roughness: 0.86
-            });
-            const concretoEscuroMat = new THREE.MeshStandardMaterial({ color: 0x7d8590, roughness: 0.9 });
-            const acoGalvMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.78, roughness: 0.28 });
-
-            const corpoPoste = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.13, 0.24, 9.2, 12),
-                concretoMat
-            );
-            corpoPoste.position.y = 4.6;
-            corpoPoste.castShadow = true;
-            corpoPoste.receiveShadow = true;
-            posteGroup.add(corpoPoste);
-
-            [-1, 1].forEach((face) => {
-                const canaleta = new THREE.Mesh(new THREE.BoxGeometry(0.03, 8.6, 0.12), concretoEscuroMat);
-                canaleta.position.set(face * 0.14, 4.4, 0);
-                posteGroup.add(canaleta);
-            });
-
-            const cruzeta = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 0.14), concretoEscuroMat);
-            cruzeta.position.set(0, 8.75, 0);
-            cruzeta.castShadow = true;
-            posteGroup.add(cruzeta);
-
-            [-0.45, 0.45].forEach((mx) => {
-                const maoFrancesa = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.72, 0.04), acoGalvMat);
-                maoFrancesa.position.set(mx * 0.65, 8.45, 0);
-                maoFrancesa.rotation.z = mx > 0 ? -0.65 : 0.65;
-                posteGroup.add(maoFrancesa);
-            });
-
-            const porcelanaMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.22, metalness: 0.15 });
-            [-0.85, 0, 0.85].forEach((ix) => {
-                const isolador = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.18, 16), porcelanaMat);
-                isolador.position.set(ix, 8.90, 0);
-                posteGroup.add(isolador);
-            });
-
-            const dirRua = -lado;
-            const bracoLuz = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 2.3, 12), acoGalvMat);
-            bracoLuz.position.set(dirRua * 1.1, 6.95, 0);
-            bracoLuz.rotation.z = dirRua * (Math.PI / 2 - 0.18);
-            bracoLuz.castShadow = true;
-            posteGroup.add(bracoLuz);
-
-            const pontaBracoX = 1.1 + (2.3 / 2) * Math.cos(0.18);
-            const pontaBracoY = 6.95 - (2.3 / 2) * Math.sin(0.18);
-            const posLuminariaX = dirRua * (pontaBracoX + 0.55 / 2 - 0.04);
-
-            const luminaria = new THREE.Mesh(
-                new THREE.BoxGeometry(0.55, 0.09, 0.24),
-                new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.35 })
-            );
-            luminaria.position.set(posLuminariaX, pontaBracoY, 0);
-            const painelLed = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.46, 0.18),
-                new THREE.MeshBasicMaterial({ color: 0xfffbeb })
-            );
-            painelLed.rotation.x = Math.PI / 2;
-            painelLed.position.set(posLuminariaX, pontaBracoY - 0.05, 0);
-            posteGroup.add(luminaria, painelLed);
-
-            if (comTransformador) {
-                const trafoMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.42 });
-                const tanqueTrafo = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.05, 24), trafoMat);
-                tanqueTrafo.position.set(dirRua * 0.48, 5.75, 0);
-                tanqueTrafo.castShadow = true;
-                posteGroup.add(tanqueTrafo);
-
-                [-0.36, 0.36].forEach((az) => {
-                    const aleta = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.08), trafoMat);
-                    aleta.position.set(dirRua * 0.48, 5.75, az);
-                    posteGroup.add(aleta);
-                });
-
-                [-0.18, 0, 0.18].forEach((bz) => {
-                    const bucha = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.26, 12), porcelanaMat);
-                    bucha.position.set(dirRua * 0.48, 6.38, bz);
-                    posteGroup.add(bucha);
-                });
-
-                const eletroduto = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 5.4, 12), acoGalvMat);
-                eletroduto.position.set(dirRua * 0.21, 2.7, 0.10);
-                posteGroup.add(eletroduto);
-
-                const caixaMedidor = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.34, 0.56, 0.24),
-                    new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.45, roughness: 0.45 })
-                );
-                caixaMedidor.position.set(dirRua * 0.26, 1.65, 0.12);
-                caixaMedidor.castShadow = true;
-                posteGroup.add(caixaMedidor);
-            }
-
-            if (comRamalTotem) {
-                const dutoSubterraneo = new THREE.Mesh(
-                    new THREE.BoxGeometry(7.8, 0.025, 0.16),
-                    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
-                );
-                dutoSubterraneo.position.set(dirRua * 4.2, -0.15, 0);
-                posteGroup.add(dutoSubterraneo);
-            }
-
-            scene.add(posteGroup);
-        }
-
-        const zPostes = [-15.0, -1.2, 13.5];
-        zPostes.forEach((zp) => {
-            criarPosteEnergiaBrasil(-8.95, zp, -1, zp === -1.2, zp === -1.2);
-            criarPosteEnergiaBrasil( 8.95, zp,  1, false, false);
-        });
-
-        const caboRedeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 });
-        [-8.95, 8.95].forEach((xPoste) => {
-            [-0.85, 0, 0.85].forEach((offsetX) => {
-                const xCabo = xPoste + offsetX;
-                const yTopo = 8.98 + 0.16;
-                [[-25.0, -15.0], [-15.0, -1.2], [-1.2, 13.5], [13.5, 25.0]].forEach(([z1, z2]) => {
-                    const zMid = (z1 + z2) / 2;
-                    const flecha = Math.abs(z2 - z1) * 0.032;
-                    const curva = new THREE.CatmullRomCurve3([
-                        new THREE.Vector3(xCabo, yTopo, z1),
-                        new THREE.Vector3(xCabo, yTopo - flecha, zMid),
-                        new THREE.Vector3(xCabo, yTopo, z2)
-                    ]);
-                    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 16, 0.016, 6, false), caboRedeMat));
-                });
-            });
-        });
-
-        // Vaga de recarga
-        const vagaGroup = new THREE.Group();
-        const areaVaga = new THREE.Mesh(
-            new THREE.PlaneGeometry(3.4, 6.2),
-            new THREE.MeshStandardMaterial({
-                color: 0x1e293b,
-                bumpMap: texAsfalto.bumpMap,
-                bumpScale: 0.01,
-                roughness: 0.8
-            })
-        );
-        areaVaga.rotation.x = -Math.PI / 2;
-        areaVaga.position.set(0, 0.006, 2.45);
-        areaVaga.receiveShadow = true;
-        vagaGroup.add(areaVaga);
-
-        const faixaTintaMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
-        const faixaEsq = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 6.2), faixaTintaMat);
-        faixaEsq.rotation.x = -Math.PI / 2;
-        faixaEsq.position.set(-1.75, 0.012, 2.45);
-
-        const faixaDir = faixaEsq.clone();
-        faixaDir.position.x = 1.75;
-
-        const faixaFundo = new THREE.Mesh(new THREE.PlaneGeometry(3.64, 0.14), faixaTintaMat);
-        faixaFundo.rotation.x = -Math.PI / 2;
-        faixaFundo.position.set(0, 0.012, 5.55);
-
-        const faixaFrente = faixaFundo.clone();
-        faixaFrente.position.z = -0.65;
-
-        vagaGroup.add(faixaEsq, faixaDir, faixaFundo, faixaFrente);
-        scene.add(vagaGroup);
-
-        // ============================================================
-        // 8. ÁRVORES ORGÂNICAS & COBERTURA SOLAR
-        // ============================================================
-        function criarArvoreOrganica(x, z, escala = 1.0, seed = 1) {
-            const arvore = new THREE.Group();
-            const sombraChao = new THREE.Mesh(
-                new THREE.CircleGeometry(2.1 * escala, 24),
-                new THREE.MeshBasicMaterial({ color: 0x0f1f0d, transparent: true, opacity: 0.32 })
-            );
-            sombraChao.rotation.x = -Math.PI / 2;
-            sombraChao.position.y = 0.025;
-            arvore.add(sombraChao);
-
-            const troncoMat = new THREE.MeshStandardMaterial({ map: texCasca, roughness: 0.9 });
-            const tronco = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.13 * escala, 0.26 * escala, 2.3 * escala, 12),
-                troncoMat
-            );
-            tronco.position.y = 1.15 * escala;
-            tronco.castShadow = true;
-            tronco.receiveShadow = true;
-            arvore.add(tronco);
-
-            [
-                { rx: 0.35, rz: 0.32, y: 1.95, h: 1.1 },
-                { rx: -0.32, rz: -0.28, y: 2.05, h: 1.05 },
-                { rx: 0.15, rz: -0.38, y: 2.15, h: 1.0 }
-            ].forEach((g) => {
-                const galho = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.06 * escala, 0.11 * escala, g.h * escala, 8),
-                    troncoMat
-                );
-                galho.position.set(Math.sin(g.rz) * 0.35 * escala, g.y * escala, Math.sin(g.rx) * 0.35 * escala);
-                galho.rotation.set(g.rx, 0, g.rz);
-                galho.castShadow = true;
-                arvore.add(galho);
-            });
-
-            const tonsFolha = [0x244f20, 0x2f6329, 0x1d4019, 0x387030];
-            [
-                { x: 0.0,  y: 3.15, z: 0.0,  r: 1.18, cor: 0 },
-                { x: -0.85, y: 2.75, z: 0.45, r: 0.92, cor: 1 },
-                { x: 0.88, y: 2.80, z: 0.35, r: 0.95, cor: 2 },
-                { x: 0.25, y: 2.72, z: -0.85, r: 0.94, cor: 1 },
-                { x: -0.55, y: 2.85, z: -0.62, r: 0.86, cor: 3 },
-                { x: 0.58, y: 3.35, z: -0.25, r: 0.82, cor: 3 },
-                { x: -0.35, y: 3.42, z: 0.32, r: 0.80, cor: 1 }
-            ].forEach((cl, idx) => {
-                const geo = new THREE.DodecahedronGeometry(cl.r * escala, 1);
-                const pos = geo.attributes.position;
-                for (let i = 0; i < pos.count; i++) {
-                    const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-                    const ruido = 0.88 + 0.22 * Math.sin(vx * 3.7 + seed + idx) * Math.cos(vz * 3.3 + vy * 2.1);
-                    pos.setXYZ(i, vx * ruido, vy * (ruido * 0.92), vz * ruido);
-                }
-                geo.computeVertexNormals();
-                const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-                    color: tonsFolha[cl.cor],
-                    roughness: 0.85,
-                    flatShading: true
-                }));
-                mesh.position.set(cl.x * escala, cl.y * escala, cl.z * escala);
-                mesh.castShadow = true;
-                mesh.receiveShadow = true;
-                arvore.add(mesh);
-            });
-
-            arvore.position.set(x, 0.17, z);
-            scene.add(arvore);
-        }
-
-        criarArvoreOrganica(-12.2, -7.5, 1.05, 1);
-        criarArvoreOrganica(-12.5,  6.5, 1.15, 2);
-        criarArvoreOrganica(-12.0, 18.5, 0.95, 3);
-        criarArvoreOrganica( 12.2, -7.5, 1.10, 4);
-        criarArvoreOrganica( 12.5,  6.5, 1.00, 5);
-        criarArvoreOrganica( 12.0, 18.5, 1.12, 6);
-
-        const acoEstruturalMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, metalness: 0.6, roughness: 0.35 });
-        const acoEscuroMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 });
-
-        [-4.8, 4.8].forEach((px) => {
-            const sapata = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.65), acoEscuroMat);
-            sapata.position.set(px, 0.04, -1.6);
-            sapata.receiveShadow = true;
-
-            const pilar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 6.2, 24), acoEstruturalMat);
-            pilar.position.set(px, 3.1, -1.6);
-            pilar.castShadow = true;
-            pilar.receiveShadow = true;
-
-            const braco = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 5.2), acoEstruturalMat);
-            braco.position.set(px, 6.15, 0.8);
-            braco.castShadow = true;
-
-            scene.add(sapata, pilar, braco);
-        });
-
-        const tetoBase = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.38, 6.8), acoEstruturalMat);
-        tetoBase.position.set(0, 6.42, 1.1);
-        tetoBase.castShadow = true;
-        tetoBase.receiveShadow = true;
-        scene.add(tetoBase);
-
-        const faixaTesteira = new THREE.Mesh(
-            new THREE.BoxGeometry(11.66, 0.16, 6.86),
-            new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.2 })
-        );
-        faixaTesteira.position.set(0, 6.32, 1.1);
-        scene.add(faixaTesteira);
-
-        const solarMat = new THREE.MeshStandardMaterial({ color: 0x0f294a, metalness: 0.75, roughness: 0.2 });
-        for (let sx = -4.2; sx <= 4.2; sx += 2.1) {
-            for (let sz = -0.8; sz <= 2.8; sz += 1.8) {
-                const painel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 1.6), solarMat);
-                painel.position.set(sx, 6.64, sz);
-                scene.add(painel);
-            }
-        }
-
-        // ============================================================
-        // 9. TOTEM INDUSTRIAL + DISPLAY DIGITAL + SENSOR HC-SR04 REALISTA
-        // ============================================================
-        const canvasTela = document.getElementById("totem-screen-canvas");
-        const ctxTela = canvasTela.getContext("2d");
-        const texturaTela = new THREE.CanvasTexture(canvasTela);
-        texturaTela.anisotropy = maxAnisotropy;
-
-        function atualizarDisplayTotem(linha1, linha2, corBorda = "#ff4d4d") {
-            ctxTela.fillStyle = "#060e1f";
-            ctxTela.fillRect(0, 0, 512, 256);
-            ctxTela.strokeStyle = corBorda;
-            ctxTela.lineWidth = 10;
-            ctxTela.strokeRect(8, 8, 496, 240);
-            ctxTela.fillStyle = corBorda;
-            ctxTela.font = "bold 36px monospace";
-            ctxTela.textAlign = "center";
-            ctxTela.fillText(linha1, 256, 96);
-            ctxTela.fillStyle = "#ffffff";
-            ctxTela.font = "bold 48px monospace";
-            ctxTela.fillText(linha2, 256, 186);
-            texturaTela.needsUpdate = true;
-        }
-        atualizarDisplayTotem("AGUARDANDO EV", "DIST: 3.50m", "#ff4d4d");
-
-        const totemGroup = new THREE.Group();
-        totemGroup.position.set(0, 0, -1.2);
-
-        const ilhaConcreto = new THREE.Mesh(
-            new THREE.BoxGeometry(2.4, 0.10, 1.45),
+        const rampaAcesso = new THREE.Mesh(
+            new THREE.BoxGeometry(19.0, 0.03, 1.5),
             new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 })
         );
-        ilhaConcreto.position.set(0, 0.05, 0);
-        ilhaConcreto.receiveShadow = true;
-        totemGroup.add(ilhaConcreto);
+        rampaAcesso.position.set(0, 0.015, 8.25);
+        rampaAcesso.receiveShadow = true;
+        scene.add(rampaAcesso);
 
-        [-0.95, 0.95].forEach((bx) => {
-            const balizador = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.065, 0.065, 0.85, 20),
-                new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.35, roughness: 0.35 })
+        const calcadaOposta = new THREE.Mesh(new THREE.BoxGeometry(COMPRIMENTO_AVENIDA, 0.16, 4.0), calcadaMat);
+        calcadaOposta.position.set(0, 0.08, 21.0);
+        calcadaOposta.receiveShadow = true;
+        scene.add(calcadaOposta);
+
+        const calcadaTraseira = new THREE.Mesh(new THREE.BoxGeometry(32.0, 0.16, 11.5), calcadaMat);
+        calcadaTraseira.position.set(0, 0.08, -12.25);
+        calcadaTraseira.receiveShadow = true;
+        scene.add(calcadaTraseira);
+
+        [-14.0, 14.0].forEach((lx) => {
+            const calcadaLat = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.16, 25.5), calcadaMat);
+            calcadaLat.position.set(lx, 0.08, -5.25);
+            calcadaLat.receiveShadow = true;
+            scene.add(calcadaLat);
+
+            const guiaLat = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.18, 15.0), meioFioMat);
+            guiaLat.position.set(lx > 0 ? 12.0 : -12.0, 0.09, 0.0);
+            scene.add(guiaLat);
+        });
+
+        const muroMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 });
+        const rufoMuroMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+        [-15.9, 15.9].forEach((mx) => {
+            const muroLat = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.35, 25.0), muroMat);
+            muroLat.position.set(mx, 0.675, -5.0);
+            muroLat.castShadow = true;
+            muroLat.receiveShadow = true;
+            const rufo = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 25.05), rufoMuroMat);
+            rufo.position.set(mx, 1.38, -5.0);
+            scene.add(muroLat, rufo);
+        });
+
+        const muroFundo = new THREE.Mesh(new THREE.BoxGeometry(32.0, 1.35, 0.25), muroMat);
+        muroFundo.position.set(0, 0.675, -17.5);
+        muroFundo.castShadow = true;
+        const rufoFundo = new THREE.Mesh(new THREE.BoxGeometry(32.1, 0.08, 0.32), rufoMuroMat);
+        rufoFundo.position.set(0, 1.38, -17.5);
+        scene.add(muroFundo, rufoFundo);
+
+        // Edificação de Apoio & Subestação "PLUG & CHARGE"
+        (function criarPredioApoioPlugAndCharge() {
+            const predioGroup = new THREE.Group();
+            predioGroup.position.set(0, 0.16, -13.0);
+
+            const fachada = new THREE.Mesh(
+                new THREE.BoxGeometry(19.0, 4.5, 5.6),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.72 })
             );
-            balizador.position.set(bx, 0.50, 0.42);
-            balizador.castShadow = true;
-            const topoBalizador = new THREE.Mesh(
-                new THREE.SphereGeometry(0.065, 16, 12),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+            fachada.position.y = 2.25;
+            fachada.castShadow = true;
+            fachada.receiveShadow = true;
+            predioGroup.add(fachada);
+
+            const platibandaAzul = new THREE.Mesh(
+                new THREE.BoxGeometry(19.4, 0.58, 6.0),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.3 })
             );
-            topoBalizador.position.set(bx, 0.92, 0.42);
-            totemGroup.add(balizador, topoBalizador);
-        });
+            platibandaAzul.position.y = 4.65;
+            predioGroup.add(platibandaAzul);
 
-        const corpoTotem = new THREE.Mesh(
-            new THREE.BoxGeometry(1.36, 3.45, 0.68),
-            new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.38 })
-        );
-        corpoTotem.position.y = 1.82;
-        corpoTotem.castShadow = true;
-        corpoTotem.receiveShadow = true;
-        totemGroup.add(corpoTotem);
+            const vitrine = new THREE.Mesh(
+                new THREE.PlaneGeometry(11.4, 2.55),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0x0f172a,
+                    metalness: 0.85,
+                    roughness: 0.1,
+                    clearcoat: 1.0
+                })
+            );
+            vitrine.position.set(-2.2, 1.55, 2.82);
+            predioGroup.add(vitrine);
 
-        const painelFrontalTotem = new THREE.Mesh(
-            new THREE.BoxGeometry(1.16, 3.15, 0.04),
-            new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.45, roughness: 0.42 })
-        );
-        painelFrontalTotem.position.set(0, 1.82, 0.34);
-        totemGroup.add(painelFrontalTotem);
+            const portaSubestacao = new THREE.Mesh(
+                new THREE.BoxGeometry(2.4, 2.55, 0.08),
+                new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.35 })
+            );
+            portaSubestacao.position.set(6.2, 1.55, 2.81);
+            predioGroup.add(portaSubestacao);
 
-        const totemLedStripMat = new THREE.MeshStandardMaterial({
-            color: 0xff4d4d,
-            emissive: 0xff2222,
-            emissiveIntensity: 1.4
-        });
-        [-0.63, 0.63].forEach((lx) => {
-            const strip = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.95, 0.03), totemLedStripMat);
-            strip.position.set(lx, 1.82, 0.345);
-            totemGroup.add(strip);
-        });
+            const signCanvas = document.createElement("canvas");
+            signCanvas.width = 1536; signCanvas.height = 192;
+            const sCtx = signCanvas.getContext("2d");
+            sCtx.fillStyle = "#060e1f";
+            sCtx.fillRect(0, 0, 1536, 192);
+            sCtx.strokeStyle = "#00f2ff";
+            sCtx.lineWidth = 8;
+            sCtx.strokeRect(8, 8, 1520, 176);
 
-        const displayDigital = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.92, 0.52),
-            new THREE.MeshBasicMaterial({ map: texturaTela })
-        );
-        displayDigital.position.set(0, 2.48, 0.365);
-        totemGroup.add(displayDigital);
+            sCtx.fillStyle = "#00f2ff";
+            sCtx.font = "bold 56px sans-serif";
+            sCtx.textAlign = "center";
+            sCtx.fillText("ELETROPOSTO PLUG & CHARGE", 768, 84);
+
+            sCtx.fillStyle = "#e2e8f0";
+            sCtx.font = "bold 30px monospace";
+            sCtx.fillText("PLUG & CHARGE", 768, 144);
+
+            const signTex = new THREE.CanvasTexture(signCanvas);
+            signTex.anisotropy = maxAnisotropy;
+            signTex.encoding = THREE.sRGBEncoding;
+
+            const letreiro = new THREE.Mesh(
+                new THREE.PlaneGeometry(14.8, 1.35),
+                new THREE.MeshBasicMaterial({ map: signTex })
+            );
+            letreiro.position.set(0, 3.65, 2.83);
+            predioGroup.add(letreiro);
+
+            scene.add(predioGroup);
+        })();
+
+        // ============================================================
+        // 9. COMPONENTES MODULARES DE SUBESTAÇÃO WPT (TOTEM + BOBINA)
+        // ============================================================
+        function criarCorpoChanfrado(largura, altura, profundidade, raioCanto, bevel) {
+            const shape = new THREE.Shape();
+            const hw = largura / 2, hh = altura / 2, r = raioCanto;
+            shape.moveTo(-hw + r, -hh);
+            shape.lineTo(hw - r, -hh);
+            shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+            shape.lineTo(hw, hh - r);
+            shape.quadraticCurveTo(hw, hh, hw - r, hh);
+            shape.lineTo(-hw + r, hh);
+            shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+            shape.lineTo(-hw, -hh + r);
+            shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+
+            const geo = new THREE.ExtrudeGeometry(shape, {
+                depth: profundidade - bevel * 2,
+                bevelEnabled: true,
+                bevelSegments: 4,
+                steps: 1,
+                bevelSize: bevel,
+                bevelThickness: bevel
+            });
+            geo.center();
+            return geo;
+        }
 
         function criarTexturaTelaAcustica() {
             const c = document.createElement("canvas");
@@ -1668,6 +1644,8 @@
             tex.encoding = THREE.sRGBEncoding;
             return tex;
         }
+
+        const texMalhaAcusticaCompartilhada = criarTexturaTelaAcustica();
 
         function criarSensorHCSR04Realista() {
             const sensorGroup = new THREE.Group();
@@ -1710,19 +1688,14 @@
                 [pcbEdgeMat, pcbEdgeMat, pcbEdgeMat, pcbEdgeMat, pcbFrontMat, pcbEdgeMat]
             ));
 
-            const metalBrushedMat = new THREE.MeshStandardMaterial({
-                color: 0xe2e8f0,
-                metalness: 0.88,
-                roughness: 0.20
-            });
+            const metalBrushedMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.90, roughness: 0.18 });
             const cristalOsc = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.020, 0.016), metalBrushedMat);
             cristalOsc.position.set(0, 0.064, 0.014);
             sensorGroup.add(cristalOsc);
 
-            const texMalha = criarTexturaTelaAcustica();
             const malhaAcusticaMat = new THREE.MeshStandardMaterial({
-                map: texMalha,
-                bumpMap: texMalha,
+                map: texMalhaAcusticaCompartilhada,
+                bumpMap: texMalhaAcusticaCompartilhada,
                 bumpScale: 0.004,
                 metalness: 0.78,
                 roughness: 0.28
@@ -1733,10 +1706,7 @@
                 const transdutorGroup = new THREE.Group();
                 transdutorGroup.position.set(posX, 0.006, 0.008);
 
-                const cilindroAlu = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.068, 0.068, 0.076, 48),
-                    metalBrushedMat
-                );
+                const cilindroAlu = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.076, 48), metalBrushedMat);
                 cilindroAlu.rotation.x = Math.PI / 2;
                 cilindroAlu.position.z = 0.038;
                 transdutorGroup.add(cilindroAlu);
@@ -1756,7 +1726,7 @@
             headerPlastic.position.set(0, -0.095, -0.012);
             sensorGroup.add(headerPlastic);
 
-            const pinoOuroMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.18 });
+            const pinoOuroMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.92, roughness: 0.16 });
             [-0.038, -0.013, 0.013, 0.038].forEach((px) => {
                 const pino = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.038, 0.005), pinoOuroMat);
                 pino.position.set(px, -0.112, -0.012);
@@ -1766,94 +1736,416 @@
             return sensorGroup;
         }
 
-        const sensorHCSR04 = criarSensorHCSR04Realista();
-        sensorHCSR04.position.set(0, 0.78, 0.368);
-        totemGroup.add(sensorHCSR04);
+        function criarModuloESP32NoTotem(ledPwrMat, ledWifiMat, ledTxMat) {
+            const espGroup = new THREE.Group();
+            const moldura = new THREE.Mesh(
+                new THREE.BoxGeometry(0.76, 0.44, 0.03),
+                new THREE.MeshStandardMaterial({ color: 0x020617, roughness: 0.4, metalness: 0.6 })
+            );
+            espGroup.add(moldura);
+
+            const pcbEsp = new THREE.Mesh(
+                new THREE.BoxGeometry(0.46, 0.24, 0.014),
+                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 })
+            );
+            pcbEsp.position.set(-0.08, 0, 0.018);
+            espGroup.add(pcbEsp);
+
+            const wroomCanvas = document.createElement("canvas");
+            wroomCanvas.width = 256; wroomCanvas.height = 192;
+            const wctx = wroomCanvas.getContext("2d");
+            wctx.fillStyle = "#cbd5e1";
+            wctx.fillRect(0, 0, 256, 192);
+            wctx.fillStyle = "#1e293b";
+            wctx.font = "bold 24px monospace";
+            wctx.textAlign = "center";
+            wctx.fillText("ESPRESSIF", 128, 74);
+            wctx.font = "bold 22px monospace";
+            wctx.fillText("ESP32-S3", 128, 114);
+            wctx.font = "16px monospace";
+            wctx.fillText("Wi-Fi + MQTT", 128, 150);
+
+            const wroomTex = new THREE.CanvasTexture(wroomCanvas);
+            const shield = new THREE.Mesh(
+                new THREE.BoxGeometry(0.18, 0.14, 0.016),
+                new THREE.MeshStandardMaterial({ map: wroomTex, metalness: 0.85, roughness: 0.25 })
+            );
+            shield.position.set(-0.17, 0.01, 0.032);
+            espGroup.add(shield);
+
+            [-0.04, 0.05].forEach((uy) => {
+                const usb = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.05, 0.055, 0.022),
+                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 })
+                );
+                usb.position.set(0.13, uy, 0.032);
+                espGroup.add(usb);
+            });
+
+            const ledPwr = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.014, 0.012), ledPwrMat);
+            ledPwr.position.set(0.02, 0.06, 0.030);
+            const ledWifi = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.014, 0.012), ledWifiMat);
+            ledWifi.position.set(0.02, 0.01, 0.030);
+            const ledTx = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.014, 0.012), ledTxMat);
+            ledTx.position.set(0.02, -0.04, 0.030);
+            espGroup.add(ledPwr, ledWifi, ledTx);
+
+            [0xdc2626, 0xfacc15, 0x22c55e, 0x111827].forEach((cor, idx) => {
+                const offset = -0.045 + idx * 0.03;
+                const curvaFio = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(offset - 0.08, -0.11, 0.024),
+                    new THREE.Vector3(offset - 0.04, -0.26, 0.038),
+                    new THREE.Vector3(offset * 0.8, -0.44, 0.016)
+                ]);
+                espGroup.add(new THREE.Mesh(
+                    new THREE.TubeGeometry(curvaFio, 12, 0.0045, 6, false),
+                    new THREE.MeshStandardMaterial({ color: cor, roughness: 0.45 })
+                ));
+            });
+
+            const visorAcrilico = new THREE.Mesh(
+                new THREE.BoxGeometry(0.74, 0.42, 0.006),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xe0f2fe,
+                    transparent: true,
+                    opacity: 0.22,
+                    roughness: 0.08,
+                    clearcoat: 1.0
+                })
+            );
+            visorAcrilico.position.z = 0.046;
+            espGroup.add(visorAcrilico);
+            return espGroup;
+        }
+
+        function criarTotemPlugAndChargeCompleto({ numeroVaga, texturaDisplay, corLedInicial, espMats }) {
+            const group = new THREE.Group();
+
+            const ilha = new THREE.Mesh(
+                criarCorpoChanfrado(2.35, 0.12, 1.45, 0.18, 0.02),
+                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 })
+            );
+            ilha.rotation.x = Math.PI / 2;
+            ilha.position.set(0, 0.06, 0);
+            ilha.receiveShadow = true;
+            group.add(ilha);
+
+            [-0.92, 0.92].forEach((bx) => {
+                const balizador = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.065, 0.065, 0.85, 24),
+                    new THREE.MeshPhysicalMaterial({ color: 0xfacc15, metalness: 0.35, roughness: 0.28, clearcoat: 0.7 })
+                );
+                balizador.position.set(bx, 0.50, 0.42);
+                balizador.castShadow = true;
+                const topoBalizador = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.065, 20, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+                );
+                topoBalizador.position.set(bx, 0.92, 0.42);
+                group.add(balizador, topoBalizador);
+            });
+
+            const corpo = new THREE.Mesh(
+                criarCorpoChanfrado(1.36, 3.45, 0.68, 0.14, 0.03),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0x1e293b,
+                    metalness: 0.65,
+                    roughness: 0.28,
+                    clearcoat: 0.85
+                })
+            );
+            corpo.position.y = 1.82;
+            corpo.castShadow = true;
+            group.add(corpo);
+
+            const chapeu = new THREE.Mesh(
+                criarCorpoChanfrado(1.48, 0.12, 0.86, 0.14, 0.02),
+                new THREE.MeshPhysicalMaterial({ color: 0x0284c7, metalness: 0.55, roughness: 0.25, clearcoat: 0.8 })
+            );
+            chapeu.rotation.x = Math.PI / 2;
+            chapeu.position.set(0, 3.58, 0.05);
+            group.add(chapeu);
+
+            const placaTopoCanvas = document.createElement("canvas");
+            placaTopoCanvas.width = 512; placaTopoCanvas.height = 128;
+            const ptCtx = placaTopoCanvas.getContext("2d");
+            ptCtx.fillStyle = "#09111e";
+            ptCtx.fillRect(0, 0, 512, 128);
+            ptCtx.fillStyle = "#38bdf8";
+            ptCtx.font = "bold 32px sans-serif";
+            ptCtx.textAlign = "center";
+            ptCtx.fillText("PLUG & CHARGE", 256, 54);
+            ptCtx.fillStyle = "#f8fafc";
+            ptCtx.font = "bold 24px monospace";
+            ptCtx.fillText(`VAGA ${numeroVaga} • WPT 7.2kW`, 256, 98);
+            const placaTopoTex = new THREE.CanvasTexture(placaTopoCanvas);
+            placaTopoTex.encoding = THREE.sRGBEncoding;
+
+            const placaTopo = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.04, 0.26),
+                new THREE.MeshBasicMaterial({ map: placaTopoTex })
+            );
+            placaTopo.position.set(0, 3.16, 0.352);
+            group.add(placaTopo);
+
+            const painelFrontal = new THREE.Mesh(
+                criarCorpoChanfrado(1.16, 3.15, 0.04, 0.08, 0.01),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.38 })
+            );
+            painelFrontal.position.set(0, 1.82, 0.34);
+            group.add(painelFrontal);
+
+            const ledStripMat = new THREE.MeshStandardMaterial({
+                color: corLedInicial,
+                emissive: corLedInicial,
+                emissiveIntensity: 1.5
+            });
+            [-0.63, 0.63].forEach((lx) => {
+                const strip = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.95, 0.03), ledStripMat);
+                strip.position.set(lx, 1.82, 0.345);
+                group.add(strip);
+            });
+
+            const display = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.92, 0.52),
+                new THREE.MeshBasicMaterial({ map: texturaDisplay })
+            );
+            display.position.set(0, 2.48, 0.365);
+            group.add(display);
+
+            const moduloEsp = criarModuloESP32NoTotem(espMats.pwr, espMats.wifi, espMats.tx);
+            moduloEsp.position.set(0, 1.48, 0.365);
+            group.add(moduloEsp);
+
+            const sensor = criarSensorHCSR04Realista();
+            sensor.position.set(0, 0.78, 0.368);
+            group.add(sensor);
+
+            return { group, ledStripMat };
+        }
+
+        function criarPlataformaIndutoraCompleta(ativa = false) {
+            const plat = new THREE.Group();
+
+            const chassiTx = new THREE.Mesh(
+                new THREE.BoxGeometry(0.78, 0.026, 1.04),
+                new THREE.MeshStandardMaterial({ color: 0x3f444e, metalness: 0.65, roughness: 0.38 })
+            );
+            chassiTx.position.y = -0.008;
+            chassiTx.receiveShadow = true;
+            plat.add(chassiTx);
+
+            const cantoneiraMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.32 });
+            [[-0.35, -0.48], [0.35, -0.48], [-0.35, 0.48], [0.35, 0.48]].forEach(([cx, cz]) => {
+                const canto = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.028, 0.08), cantoneiraMat);
+                canto.position.set(cx, -0.007, cz);
+                plat.add(canto);
+            });
+
+            const deckTx = new THREE.Mesh(
+                new THREE.BoxGeometry(0.66, 0.028, 0.92),
+                new THREE.MeshStandardMaterial({ color: 0x646b77, metalness: 0.55, roughness: 0.38 })
+            );
+            deckTx.position.y = -0.005;
+            deckTx.receiveShadow = true;
+            plat.add(deckTx);
+
+            const discoFerrite = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.265, 0.265, 0.004, 48),
+                new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 })
+            );
+            discoFerrite.position.y = 0.011;
+            plat.add(discoFerrite);
+
+            const barraFerriteMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.32 });
+            for (let i = 0; i < 16; i++) {
+                const ang = (i * Math.PI * 2) / 16;
+                const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.005, 0.20), barraFerriteMat);
+                spoke.position.set(Math.sin(ang) * 0.145, 0.013, Math.cos(ang) * 0.145);
+                spoke.rotation.y = ang;
+                plat.add(spoke);
+            }
+
+            const bobinaTxMat = new THREE.MeshStandardMaterial({ color: 0xd99b52, metalness: 0.88, roughness: 0.20 });
+            [0.08, 0.12, 0.16, 0.20, 0.24].forEach((raio) => {
+                const espira = new THREE.Mesh(new THREE.TorusGeometry(raio, 0.0075, 12, 48), bobinaTxMat);
+                espira.rotation.x = Math.PI / 2;
+                espira.position.y = 0.019;
+                plat.add(espira);
+            });
+
+            const tampaTranslucida = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.275, 0.275, 0.006, 48),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xe2e8f0,
+                    transparent: true,
+                    opacity: 0.28,
+                    roughness: 0.12,
+                    clearcoat: 1.0
+                })
+            );
+            tampaTranslucida.position.y = 0.024;
+            plat.add(tampaTranslucida);
+
+            const ledVermelhoMat = new THREE.MeshStandardMaterial({
+                color: ativa ? 0xff3b3b : 0x3b1a1a,
+                emissive: ativa ? 0xff1e1e : 0x000000,
+                emissiveIntensity: ativa ? 1.8 : 0.0,
+                roughness: 0.2
+            });
+            const ledAzulMat = new THREE.MeshStandardMaterial({
+                color: ativa ? 0x1e3a5f : 0x00e676,
+                emissive: ativa ? 0x000000 : 0x00e676,
+                emissiveIntensity: ativa ? 0.0 : 1.5,
+                roughness: 0.2
+            });
+
+            const barraLedVermelha = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.008, 0.72), ledVermelhoMat);
+            barraLedVermelha.position.set(-0.29, 0.012, -0.04);
+            const ledDomoVermelho = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 16), ledVermelhoMat);
+            ledDomoVermelho.position.set(-0.22, 0.012, 0.39);
+
+            const barraLedAzul = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.008, 0.72), ledAzulMat);
+            barraLedAzul.position.set(0.29, 0.012, -0.04);
+            const ledDomoAzul = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 16), ledAzulMat);
+            ledDomoAzul.position.set(0.22, 0.012, 0.39);
+
+            plat.add(barraLedVermelha, ledDomoVermelho, barraLedAzul, ledDomoAzul);
+
+            const zonaPisoMat = new THREE.MeshBasicMaterial({
+                color: ativa ? 0xff4d4d : 0x00e676,
+                transparent: true,
+                opacity: ativa ? 0.16 : 0.12,
+                side: THREE.DoubleSide
+            });
+            const tapeteZona = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.75), zonaPisoMat);
+            tapeteZona.rotation.x = -Math.PI / 2;
+            tapeteZona.position.y = -0.012;
+            plat.add(tapeteZona);
+
+            return { plat, ledVermelhoMat, ledAzulMat, zonaPisoMat };
+        }
+
+        // ============================================================
+        // 10. INSTANCIAÇÃO DAS 3 VAGAS (2,50 m × 5,00 m) E 3 SUBESTAÇÕES
+        // ============================================================
+        const LARGURA_VAGA_BR = 2.50;
+        const COMPRIMENTO_VAGA_BR = 5.00;
+        const CENTRO_Z_VAGAS = 2.25;
+        const POS_Z_PLATAFORMA = 2.0;
+
+        function criarTexturaVagaPadraoBR(numeroVaga, ativa = false) {
+            const c = document.createElement("canvas");
+            c.width = 512; c.height = 1024;
+            const ctx = c.getContext("2d");
+
+            ctx.fillStyle = ativa ? "#16263e" : "#1b2432";
+            ctx.fillRect(0, 0, 512, 1024);
+
+            ctx.strokeStyle = "#f8fafc";
+            ctx.lineWidth = 24;
+            ctx.strokeRect(14, 14, 484, 996);
+
+            ctx.strokeStyle = ativa ? "#00f2ff" : "#0284c7";
+            ctx.lineWidth = 10;
+            ctx.strokeRect(42, 42, 428, 940);
+
+            ctx.fillStyle = ativa ? "rgba(0, 242, 255, 0.85)" : "rgba(56, 189, 248, 0.65)";
+            ctx.beginPath();
+            ctx.moveTo(272, 710);
+            ctx.lineTo(205, 805);
+            ctx.lineTo(255, 805);
+            ctx.lineTo(240, 885);
+            ctx.lineTo(312, 785);
+            ctx.lineTo(262, 785);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#f8fafc";
+            ctx.font = "bold 40px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`VAGA ${numeroVaga}`, 256, 935);
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "bold 24px monospace";
+            ctx.fillText("2,50m × 5,00m • EV", 256, 975);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.anisotropy = maxAnisotropy;
+            tex.encoding = THREE.sRGBEncoding;
+            return tex;
+        }
+
+        // --- VAGA 01 (CENTRAL • CONECTADA AO PROTÓTIPO FÍSICO ESP32-S3) ---
+        const vaga01Mesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(LARGURA_VAGA_BR, COMPRIMENTO_VAGA_BR),
+            new THREE.MeshStandardMaterial({
+                map: criarTexturaVagaPadraoBR("01", true),
+                bumpMap: texAsfaltoPatio.bumpMap,
+                bumpScale: 0.012,
+                roughness: 0.82
+            })
+        );
+        vaga01Mesh.rotation.x = -Math.PI / 2;
+        vaga01Mesh.position.set(0, 0.012, CENTRO_Z_VAGAS);
+        vaga01Mesh.receiveShadow = true;
+        scene.add(vaga01Mesh);
+
+        const canvasTela = document.getElementById("totem-screen-canvas");
+        const ctxTela = canvasTela.getContext("2d");
+        const texturaTela = new THREE.CanvasTexture(canvasTela);
+        texturaTela.anisotropy = maxAnisotropy;
+
+        function atualizarDisplayTotem(linha1, linha2, corBorda = "#ff4d4d") {
+            ctxTela.fillStyle = "#060e1f";
+            ctxTela.fillRect(0, 0, 512, 256);
+            ctxTela.strokeStyle = corBorda;
+            ctxTela.lineWidth = 10;
+            ctxTela.strokeRect(8, 8, 496, 240);
+            ctxTela.fillStyle = corBorda;
+            ctxTela.font = "bold 34px monospace";
+            ctxTela.textAlign = "center";
+            ctxTela.fillText(linha1, 256, 96);
+            ctxTela.fillStyle = "#ffffff";
+            ctxTela.font = "bold 46px monospace";
+            ctxTela.fillText(linha2, 256, 186);
+            texturaTela.needsUpdate = true;
+        }
+        atualizarDisplayTotem("AGUARDANDO EV", "DIST: 350.0cm", "#ff4d4d");
+
+        const espLedPwrMat = new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff1111, emissiveIntensity: 1.6 });
+        const espLedWifiMat = new THREE.MeshStandardMaterial({ color: 0x0f2942, emissive: 0x000000, emissiveIntensity: 0.0 });
+        const espLedTxMat = new THREE.MeshStandardMaterial({ color: 0x0f3b26, emissive: 0x000000, emissiveIntensity: 0.0 });
+
+        const totemCentralObj = criarTotemPlugAndChargeCompleto({
+            numeroVaga: "01",
+            texturaDisplay: texturaTela,
+            corLedInicial: 0xff4d4d,
+            espMats: { pwr: espLedPwrMat, wifi: espLedWifiMat, tx: espLedTxMat }
+        });
+        const totemGroup = totemCentralObj.group;
+        const totemLedStripMat = totemCentralObj.ledStripMat;
+        totemGroup.position.set(0, 0, -1.2);
 
         const ondasUltrassonicas = [];
         for (let w = 0; w < 3; w++) {
             const onda = new THREE.Mesh(
                 new THREE.RingGeometry(0.08, 0.095, 32, 1, -Math.PI * 0.35, Math.PI * 0.7),
-                new THREE.MeshBasicMaterial({
-                    color: 0x00f2ff,
-                    transparent: true,
-                    opacity: 0.45,
-                    side: THREE.DoubleSide
-                })
+                new THREE.MeshBasicMaterial({ color: 0x00f2ff, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
             );
             onda.rotation.x = -Math.PI / 2;
             onda.position.set(-0.132, 0.78, 0.48);
             totemGroup.add(onda);
             ondasUltrassonicas.push({ mesh: onda, fase: w / 3 });
         }
-
         scene.add(totemGroup);
 
-        // ============================================================
-        // 10. MÓDULO INDUTOR TRANSMISSOR FIXO (COM LEDS VERMELHO E AZUL)
-        // ============================================================
-        const POS_Z_PLATAFORMA = 2.0;
-        const plataformaFixa = new THREE.Group();
-        plataformaFixa.position.set(0, 0.025, POS_Z_PLATAFORMA);
-
-        const chassiTx = new THREE.Mesh(
-            new THREE.BoxGeometry(0.78, 0.026, 1.04),
-            new THREE.MeshStandardMaterial({ color: 0x3f444e, metalness: 0.55, roughness: 0.45 })
-        );
-        chassiTx.position.y = -0.008;
-        chassiTx.receiveShadow = true;
-        plataformaFixa.add(chassiTx);
-
-        const cantoneiraMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 });
-        [[-0.35, -0.48], [0.35, -0.48], [-0.35, 0.48], [0.35, 0.48]].forEach(([cx, cz]) => {
-            const canto = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.028, 0.08), cantoneiraMat);
-            canto.position.set(cx, -0.007, cz);
-            plataformaFixa.add(canto);
-        });
-
-        const deckTx = new THREE.Mesh(
-            new THREE.BoxGeometry(0.66, 0.028, 0.92),
-            new THREE.MeshStandardMaterial({ color: 0x646b77, metalness: 0.5, roughness: 0.4 })
-        );
-        deckTx.position.y = -0.005;
-        deckTx.receiveShadow = true;
-        plataformaFixa.add(deckTx);
-
-        const discoFerrite = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.265, 0.265, 0.004, 48),
-            new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 })
-        );
-        discoFerrite.position.y = 0.011;
-        plataformaFixa.add(discoFerrite);
-
-        const barraFerriteMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.35 });
-        for (let i = 0; i < 16; i++) {
-            const ang = (i * Math.PI * 2) / 16;
-            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.005, 0.20), barraFerriteMat);
-            spoke.position.set(Math.sin(ang) * 0.145, 0.013, Math.cos(ang) * 0.145);
-            spoke.rotation.y = ang;
-            plataformaFixa.add(spoke);
-        }
-
-        const bobinaTxMat = new THREE.MeshStandardMaterial({ color: 0xd99b52, metalness: 0.85, roughness: 0.22 });
-        [0.08, 0.12, 0.16, 0.20, 0.24].forEach((raio) => {
-            const espira = new THREE.Mesh(new THREE.TorusGeometry(raio, 0.0075, 12, 48), bobinaTxMat);
-            espira.rotation.x = Math.PI / 2;
-            espira.position.y = 0.019;
-            plataformaFixa.add(espira);
-        });
-
-        const tampaTranslucida = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.275, 0.275, 0.006, 48),
-            new THREE.MeshStandardMaterial({
-                color: 0xcbd5e1,
-                transparent: true,
-                opacity: 0.22,
-                roughness: 0.2
-            })
-        );
-        tampaTranslucida.position.y = 0.024;
-        plataformaFixa.add(tampaTranslucida);
+        const plat01Obj = criarPlataformaIndutoraCompleta(true);
+        const plataformaFixa = plat01Obj.plat;
+        const ledVermelhoMat = plat01Obj.ledVermelhoMat;
+        const ledAzulMat = plat01Obj.ledAzulMat;
+        const zonaPisoMat = plat01Obj.zonaPisoMat;
+        plataformaFixa.position.set(0, 0.028, POS_Z_PLATAFORMA);
 
         const aneisFluxoWPT = [];
         for (let f = 0; f < 3; f++) {
@@ -1866,46 +2158,290 @@
             plataformaFixa.add(anelFluxo);
             aneisFluxoWPT.push({ mesh: anelFluxo, fase: f / 3 });
         }
-
-        const ledVermelhoMat = new THREE.MeshStandardMaterial({
-            color: 0xff3b3b,
-            emissive: 0xff1e1e,
-            emissiveIntensity: 1.8,
-            roughness: 0.2
-        });
-
-        const ledAzulMat = new THREE.MeshStandardMaterial({
-            color: 0x1e3a5f,
-            emissive: 0x000000,
-            emissiveIntensity: 0.0,
-            roughness: 0.2
-        });
-
-        const barraLedVermelha = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.008, 0.72), ledVermelhoMat);
-        barraLedVermelha.position.set(-0.29, 0.012, -0.04);
-        const ledDomoVermelho = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 16), ledVermelhoMat);
-        ledDomoVermelho.position.set(-0.22, 0.012, 0.39);
-
-        const barraLedAzul = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.008, 0.72), ledAzulMat);
-        barraLedAzul.position.set(0.29, 0.012, -0.04);
-        const ledDomoAzul = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 16), ledAzulMat);
-        ledDomoAzul.position.set(0.22, 0.012, 0.39);
-
-        plataformaFixa.add(barraLedVermelha, ledDomoVermelho, barraLedAzul, ledDomoAzul);
-
-        const zonaPisoMat = new THREE.MeshBasicMaterial({
-            color: 0xff4d4d,
-            transparent: true,
-            opacity: 0.16,
-            side: THREE.DoubleSide
-        });
-        const tapeteZona = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.75), zonaPisoMat);
-        tapeteZona.rotation.x = -Math.PI / 2;
-        tapeteZona.position.y = -0.014;
-        plataformaFixa.add(tapeteZona);
-
         scene.add(plataformaFixa);
 
+        // --- VAGAS 02 E 03 (LATERAIS • MESMO NÍVEL DE DETALHAMENTO, EM STANDBY) ---
+        [
+            { x: -3.60, num: "02" },
+            { x:  3.60, num: "03" }
+        ].forEach((vagaDemo) => {
+            const vagaMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(LARGURA_VAGA_BR, COMPRIMENTO_VAGA_BR),
+                new THREE.MeshStandardMaterial({
+                    map: criarTexturaVagaPadraoBR(vagaDemo.num, false),
+                    bumpMap: texAsfaltoPatio.bumpMap,
+                    bumpScale: 0.012,
+                    roughness: 0.84
+                })
+            );
+            vagaMesh.rotation.x = -Math.PI / 2;
+            vagaMesh.position.set(vagaDemo.x, 0.012, CENTRO_Z_VAGAS);
+            vagaMesh.receiveShadow = true;
+            scene.add(vagaMesh);
+
+            const platDemoObj = criarPlataformaIndutoraCompleta(false);
+            platDemoObj.plat.position.set(vagaDemo.x, 0.028, POS_Z_PLATAFORMA);
+            scene.add(platDemoObj.plat);
+
+            const dCanvas = document.createElement("canvas");
+            dCanvas.width = 512; dCanvas.height = 256;
+            const dCtx = dCanvas.getContext("2d");
+            dCtx.fillStyle = "#060e1f";
+            dCtx.fillRect(0, 0, 512, 256);
+            dCtx.strokeStyle = "#00e676";
+            dCtx.lineWidth = 10;
+            dCtx.strokeRect(8, 8, 496, 240);
+            dCtx.fillStyle = "#00e676";
+            dCtx.font = "bold 36px monospace";
+            dCtx.textAlign = "center";
+            dCtx.fillText(`VAGA ${vagaDemo.num} • LIVRE`, 256, 102);
+            dCtx.fillStyle = "#ffffff";
+            dCtx.font = "bold 38px monospace";
+            dCtx.fillText("WPT STANDBY", 256, 182);
+            const dTex = new THREE.CanvasTexture(dCanvas);
+            dTex.anisotropy = maxAnisotropy;
+
+            const totemDemoObj = criarTotemPlugAndChargeCompleto({
+                numeroVaga: vagaDemo.num,
+                texturaDisplay: dTex,
+                corLedInicial: 0x00e676,
+                espMats: {
+                    pwr: new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff1111, emissiveIntensity: 1.5 }),
+                    wifi: new THREE.MeshStandardMaterial({ color: 0x00f2ff, emissive: 0x00f2ff, emissiveIntensity: 1.5 }),
+                    tx: new THREE.MeshStandardMaterial({ color: 0x0f3b26, emissive: 0x000000, emissiveIntensity: 0.0 })
+                }
+            });
+            totemDemoObj.group.position.set(vagaDemo.x, 0, -1.2);
+            scene.add(totemDemoObj.group);
+        });
+
+        // ============================================================
+        // 11. COBERTURA SOLAR "PLUG & CHARGE" + POSTES E ÁRVORES
+        // ============================================================
+        const acoEstruturalMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.72, roughness: 0.28 });
+        const acoEscuroMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.30 });
+
+        [-5.6, 5.6].forEach((px) => {
+            const sapata = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.12, 24), acoEscuroMat);
+            sapata.position.set(px, 0.06, -1.6);
+            sapata.receiveShadow = true;
+
+            const pilar = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.23, 6.2, 32), acoEstruturalMat);
+            pilar.position.set(px, 3.1, -1.6);
+            pilar.castShadow = true;
+
+            const braco = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 5.6), acoEstruturalMat);
+            braco.position.set(px, 6.15, 0.9);
+            braco.castShadow = true;
+
+            scene.add(sapata, pilar, braco);
+        });
+
+        const tetoBase = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.42, 7.4), acoEstruturalMat);
+        tetoBase.position.set(0, 6.42, 1.3);
+        tetoBase.castShadow = true;
+        tetoBase.receiveShadow = true;
+        scene.add(tetoBase);
+
+        const faixaTesteira = new THREE.Mesh(
+            new THREE.BoxGeometry(13.66, 0.22, 7.46),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.35 })
+        );
+        faixaTesteira.position.set(0, 6.32, 1.3);
+        scene.add(faixaTesteira);
+
+        (function criarLetreiroCobertura() {
+            const c = document.createElement("canvas");
+            c.width = 1024; c.height = 128;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#060e1f";
+            ctx.fillRect(0, 0, 1024, 128);
+            ctx.strokeStyle = "#00f2ff";
+            ctx.lineWidth = 6;
+            ctx.strokeRect(4, 4, 1016, 120);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 54px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("⚡ PLUG & CHARGE", 512, 82);
+            const tex = new THREE.CanvasTexture(c);
+            tex.anisotropy = maxAnisotropy;
+            tex.encoding = THREE.sRGBEncoding;
+
+            const placaFrente = new THREE.Mesh(
+                new THREE.PlaneGeometry(5.6, 0.52),
+                new THREE.MeshBasicMaterial({ map: tex })
+            );
+            placaFrente.position.set(0, 6.36, 5.05);
+            scene.add(placaFrente);
+        })();
+
+        const solarMat = new THREE.MeshPhysicalMaterial({
+            color: 0x0f294a,
+            metalness: 0.75,
+            roughness: 0.16,
+            clearcoat: 0.9
+        });
+        for (let sx = -5.2; sx <= 5.2; sx += 2.08) {
+            for (let sz = -1.0; sz <= 3.2; sz += 1.8) {
+                const painel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 1.6), solarMat);
+                painel.position.set(sx, 6.66, sz);
+                scene.add(painel);
+            }
+        }
+
+        function criarPosteEnergiaBrasil(x, z, comTransformador = false, comRamalTotem = false) {
+            const posteGroup = new THREE.Group();
+            posteGroup.position.set(x, 0.16, z);
+
+            const concretoMat = new THREE.MeshStandardMaterial({ color: 0xa8afb8, roughness: 0.86 });
+            const concretoEscuroMat = new THREE.MeshStandardMaterial({ color: 0x7d8590, roughness: 0.9 });
+            const acoGalvMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.82, roughness: 0.26 });
+
+            const corpoPoste = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.24, 9.2, 16), concretoMat);
+            corpoPoste.position.y = 4.6;
+            corpoPoste.castShadow = true;
+            posteGroup.add(corpoPoste);
+
+            const cruzeta = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.1), concretoEscuroMat);
+            cruzeta.position.set(0, 8.75, 0);
+            posteGroup.add(cruzeta);
+
+            const porcelanaMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.20 });
+            [-0.85, 0, 0.85].forEach((iz) => {
+                const isolador = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.18, 16), porcelanaMat);
+                isolador.position.set(0, 8.90, iz);
+                posteGroup.add(isolador);
+            });
+
+            // Braço metálico e luminária perfeitamente encaixados na ponta do tubo
+            const anguloBraco = 0.18;
+            const compBraco = 2.3;
+            const yBaseBraco = 6.75;
+            const zBaseBraco = 0.10;
+            const yPontaBraco = yBaseBraco + Math.sin(anguloBraco) * compBraco;
+            const zPontaBraco = zBaseBraco + Math.cos(anguloBraco) * compBraco;
+
+            const abracadeira = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.18, 0.16, 16), acoGalvMat);
+            abracadeira.position.set(0, yBaseBraco, 0);
+            posteGroup.add(abracadeira);
+
+            const bracoLuz = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, compBraco, 12), acoGalvMat);
+            bracoLuz.position.set(0, (yBaseBraco + yPontaBraco) / 2, (zBaseBraco + zPontaBraco) / 2);
+            bracoLuz.rotation.x = Math.PI / 2 - anguloBraco;
+            bracoLuz.castShadow = true;
+            posteGroup.add(bracoLuz);
+
+            const luminaria = new THREE.Mesh(
+                new THREE.BoxGeometry(0.24, 0.09, 0.55),
+                new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.32 })
+            );
+            luminaria.position.set(0, yPontaBraco, zPontaBraco + 0.18);
+            luminaria.castShadow = true;
+
+            const lenteLed = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.18, 0.44),
+                new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 1.1 })
+            );
+            lenteLed.rotation.x = Math.PI / 2;
+            lenteLed.position.set(0, yPontaBraco - 0.046, zPontaBraco + 0.18);
+
+            posteGroup.add(luminaria, lenteLed);
+
+            if (comTransformador) {
+                const trafoMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.38 });
+                const tanqueTrafo = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.05, 24), trafoMat);
+                tanqueTrafo.position.set(0, 5.75, -0.48);
+                tanqueTrafo.castShadow = true;
+                posteGroup.add(tanqueTrafo);
+
+                const caixaMedidor = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.24, 0.56, 0.34),
+                    new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5, roughness: 0.4 })
+                );
+                caixaMedidor.position.set(0, 1.65, -0.28);
+                posteGroup.add(caixaMedidor);
+            }
+
+            if (comRamalTotem) {
+                const dutoSubterraneo = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 0.025, 9.6),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+                );
+                dutoSubterraneo.position.set(0, -0.145, -4.8);
+                posteGroup.add(dutoSubterraneo);
+            }
+
+            scene.add(posteGroup);
+        }
+
+        [-28, -11.5, 11.5, 28].forEach((xp) => {
+            criarPosteEnergiaBrasil(xp, 8.35, xp === -11.5, xp === -11.5);
+        });
+
+        const caboRedeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 });
+        [-0.85, 0, 0.85].forEach((offsetZ) => {
+            const zCabo = 8.35 + offsetZ;
+            const yTopo = 8.98 + 0.16;
+            [[-95, -28], [-28, -11.5], [-11.5, 11.5], [11.5, 28], [28, 95]].forEach(([x1, x2]) => {
+                const xMid = (x1 + x2) / 2;
+                const flecha = Math.abs(x2 - x1) * 0.028;
+                const curva = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(x1, yTopo, zCabo),
+                    new THREE.Vector3(xMid, yTopo - flecha, zCabo),
+                    new THREE.Vector3(x2, yTopo, zCabo)
+                ]);
+                scene.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 16, 0.016, 6, false), caboRedeMat));
+            });
+        });
+
+        function criarArvoreOrganica(x, z, escala = 1.0, seed = 1) {
+            const arvore = new THREE.Group();
+            const canteiro = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.15 * escala, 1.2 * escala, 0.06, 24),
+                new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.95 })
+            );
+            canteiro.position.y = 0.03;
+            arvore.add(canteiro);
+
+            const troncoMat = new THREE.MeshStandardMaterial({ map: texCasca, roughness: 0.92 });
+            const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * escala, 0.28 * escala, 2.4 * escala, 16), troncoMat);
+            tronco.position.y = 1.2 * escala;
+            tronco.castShadow = true;
+            arvore.add(tronco);
+
+            const tonsFolha = [0x265422, 0x31692b, 0x1e421a, 0x3c7834];
+            [
+                { x: 0.0, y: 3.25, z: 0.0, r: 1.25, cor: 3 },
+                { x: -0.88, y: 2.80, z: 0.45, r: 0.96, cor: 1 },
+                { x: 0.90, y: 2.85, z: 0.35, r: 0.98, cor: 2 },
+                { x: 0.25, y: 2.75, z: -0.88, r: 0.96, cor: 1 },
+                { x: -0.58, y: 2.90, z: -0.62, r: 0.88, cor: 0 }
+            ].forEach((cl, idx) => {
+                const geo = new THREE.IcosahedronGeometry(cl.r * escala, 3);
+                const pos = geo.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+                    const ruido = 0.90 + 0.14 * Math.sin(vx * 4.2 + seed + idx) * Math.cos(vz * 3.8 + vy * 2.5);
+                    pos.setXYZ(i, vx * ruido, vy * (ruido * 0.92), vz * ruido);
+                }
+                geo.computeVertexNormals();
+                const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: tonsFolha[cl.cor], roughness: 0.86 }));
+                mesh.position.set(cl.x * escala, cl.y * escala, cl.z * escala);
+                mesh.castShadow = true;
+                arvore.add(mesh);
+            });
+
+            arvore.position.set(x, 0.16, z);
+            scene.add(arvore);
+        }
+
+        [[-14.2, -5.0], [-14.2, 4.5], [14.2, -5.0], [14.2, 4.5], [-19.5, 8.25], [19.5, 8.25]].forEach(([ax, az], idx) => {
+            criarArvoreOrganica(ax, az, 1.0, idx + 1);
+        });
+
+        // ============================================================
+        // 12. LEDS INDUTOR + RECEPTOR PASSIVO WPT-RX + VEÍCULO VAGA 01
+        // ============================================================
         let indutorConectado = false;
 
         function atualizarLEDsModuloIndutor(conectado, corZonaPisoHex, cssDotColor) {
@@ -1921,6 +2457,7 @@
             }
 
             const elLedHud = document.getElementById("led-module-status");
+            const compacto = window.innerWidth <= 640;
             if (conectado) {
                 ledAzulMat.color.setHex(0x00a8ff);
                 ledAzulMat.emissive.setHex(0x0088ff);
@@ -1930,7 +2467,7 @@
                 ledVermelhoMat.emissive.setHex(0x000000);
                 ledVermelhoMat.emissiveIntensity = 0.0;
 
-                elLedHud.innerText = "LED Azul (Conectado)";
+                elLedHud.innerText = compacto ? "LED Azul" : "LED Azul (Conectado)";
                 elLedHud.className = "status-pill pill-blue";
             } else {
                 ledVermelhoMat.color.setHex(0xff3b3b);
@@ -1941,14 +2478,11 @@
                 ledAzulMat.emissive.setHex(0x000000);
                 ledAzulMat.emissiveIntensity = 0.0;
 
-                elLedHud.innerText = "LED Vermelho (Desconectado)";
+                elLedHud.innerText = compacto ? "LED Vermelho" : "LED Vermelho (Desconectado)";
                 elLedHud.className = "status-pill pill-off";
             }
         }
 
-        // ============================================================
-        // 11. RECEPTOR PASSIVO DETALHADO SOB O VEÍCULO
-        // ============================================================
         function criarEspiraRetangularArredondada(larguraExt, compExt, espessuraFio, raioCanto, altura) {
             function criarPathRetangulo(w, h, r) {
                 const path = new THREE.Path();
@@ -1999,50 +2533,55 @@
 
         function criarReceptorPassivoEV() {
             const rxGroup = new THREE.Group();
-
-            const blindagemMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65, roughness: 0.35 });
-            const blindagem = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.016, 0.98), blindagemMat);
-            blindagem.position.set(0, 0.008, 0);
+            const blindagemMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.28 });
+            const blindagem = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.018, 1.02), blindagemMat);
+            blindagem.position.set(0, 0.009, 0);
             rxGroup.add(blindagem);
 
-            const parafusoMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
+            const parafusoMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
             [[-0.31, -0.40], [0.31, -0.40], [-0.31, 0.40], [0.31, 0.40]].forEach(([ax, az]) => {
-                const aba = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.012, 0.075), blindagemMat);
-                aba.position.set(ax, 0.008, az);
-                const parafuso = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.018, 12), parafusoMat);
+                const aba = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.014, 0.08), blindagemMat);
+                aba.position.set(ax, 0.009, az);
+                const parafuso = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.020, 12), parafusoMat);
                 parafuso.position.set(ax + (ax > 0 ? 0.008 : -0.008), 0.006, az);
                 rxGroup.add(aba, parafuso);
             });
 
             const ferrite = new THREE.Mesh(
-                new THREE.BoxGeometry(0.46, 0.010, 0.58),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 })
+                new THREE.BoxGeometry(0.48, 0.012, 0.60),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.2 })
             );
-            ferrite.position.set(0, -0.003, -0.11);
+            ferrite.position.set(0, -0.004, -0.11);
             rxGroup.add(ferrite);
 
-            const cobreRxMat = new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: 0.85, roughness: 0.24 });
+            const cobreRxMat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                emissive: 0x78350f,
+                emissiveIntensity: 0.25,
+                metalness: 0.85,
+                roughness: 0.20
+            });
             [
-                { w: 0.40, l: 0.51, r: 0.032 },
-                { w: 0.355, l: 0.465, r: 0.026 },
-                { w: 0.31, l: 0.42, r: 0.020 },
-                { w: 0.265, l: 0.375, r: 0.015 }
+                { w: 0.41, l: 0.52, r: 0.032 },
+                { w: 0.365, l: 0.475, r: 0.026 },
+                { w: 0.32, l: 0.43, r: 0.020 },
+                { w: 0.275, l: 0.385, r: 0.015 }
             ].forEach((cfg) => {
                 const mesh = new THREE.Mesh(
-                    criarEspiraRetangularArredondada(cfg.w, cfg.l, 0.013, cfg.r, 0.007),
+                    criarEspiraRetangularArredondada(cfg.w, cfg.l, 0.014, cfg.r, 0.009),
                     cobreRxMat
                 );
-                mesh.position.set(0, -0.008, -0.11);
+                mesh.position.set(0, -0.010, -0.11);
                 rxGroup.add(mesh);
             });
 
             [-0.042, 0.042].forEach((fx) => {
                 const curvaFio = new THREE.CatmullRomCurve3([
-                    new THREE.Vector3(fx, -0.011, 0.145),
-                    new THREE.Vector3(fx * 1.18, -0.012, 0.195),
-                    new THREE.Vector3(fx, -0.011, 0.245)
+                    new THREE.Vector3(fx, -0.013, 0.145),
+                    new THREE.Vector3(fx * 1.18, -0.014, 0.195),
+                    new THREE.Vector3(fx, -0.013, 0.245)
                 ]);
-                rxGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curvaFio, 12, 0.004, 8, false), cobreRxMat));
+                rxGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curvaFio, 12, 0.0045, 8, false), cobreRxMat));
             });
 
             const pcbCanvas = document.createElement("canvas");
@@ -2051,70 +2590,90 @@
             pctx.fillStyle = "#16a34a";
             pctx.fillRect(0, 0, 256, 256);
             pctx.strokeStyle = "#dcfce7";
-            pctx.lineWidth = 5;
+            pctx.lineWidth = 6;
             pctx.strokeRect(8, 8, 240, 240);
             pctx.fillStyle = "#e2e8f0";
             pctx.fillRect(26, 26, 24, 24);
             pctx.fillRect(206, 26, 24, 24);
             pctx.fillStyle = "#ffffff";
-            pctx.font = "bold 16px monospace";
+            pctx.font = "bold 18px monospace";
             pctx.textAlign = "center";
-            pctx.fillText("WPT-RX 85kHz", 128, 34);
-            pctx.fillText("-  BAT  +", 128, 238);
+            pctx.fillText("WPT-RX 85kHz", 128, 36);
+            pctx.fillText("-  BAT  +", 128, 236);
 
             const pcbTex = new THREE.CanvasTexture(pcbCanvas);
-            const pcbVerdeBaseMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 });
-            const pcbVerdeBottomMat = new THREE.MeshStandardMaterial({ map: pcbTex, roughness: 0.4 });
+            const pcbVerdeBaseMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.35 });
+            const pcbVerdeBottomMat = new THREE.MeshStandardMaterial({ map: pcbTex, emissive: 0x064e3b, emissiveIntensity: 0.35, roughness: 0.35 });
 
             const pcbVerde = new THREE.Mesh(
-                new THREE.BoxGeometry(0.24, 0.008, 0.22),
+                new THREE.BoxGeometry(0.25, 0.010, 0.23),
                 [pcbVerdeBaseMat, pcbVerdeBaseMat, pcbVerdeBaseMat, pcbVerdeBottomMat, pcbVerdeBaseMat, pcbVerdeBaseMat]
             );
-            pcbVerde.position.set(0, -0.004, 0.355);
+            pcbVerde.position.set(0, -0.005, 0.355);
             rxGroup.add(pcbVerde);
 
             const ciCentral = new THREE.Mesh(
-                new THREE.BoxGeometry(0.056, 0.006, 0.056),
-                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 })
+                new THREE.BoxGeometry(0.060, 0.008, 0.060),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 })
             );
-            ciCentral.position.set(0, -0.010, 0.355);
+            ciCentral.position.set(0, -0.012, 0.355);
             rxGroup.add(ciCentral);
 
-            const smdMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.5, roughness: 0.35 });
+            const smdMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6, roughness: 0.3 });
             [-0.075, 0.075].forEach((sx) => {
                 [0.305, 0.355, 0.405].forEach((sz) => {
-                    const smd = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.005, 0.016), smdMat);
-                    smd.position.set(sx, -0.010, sz);
+                    const smd = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.006, 0.018), smdMat);
+                    smd.position.set(sx, -0.012, sz);
                     rxGroup.add(smd);
                 });
             });
 
             const caboPreto = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.006, 0.006, 0.095, 12),
-                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 })
+                new THREE.CylinderGeometry(0.007, 0.007, 0.11, 12),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
             );
             caboPreto.rotation.x = Math.PI / 2;
-            caboPreto.position.set(-0.072, -0.006, 0.505);
+            caboPreto.position.set(-0.072, -0.008, 0.515);
 
             const caboVermelho = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.006, 0.006, 0.095, 12),
-                new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 })
+                new THREE.CylinderGeometry(0.007, 0.007, 0.11, 12),
+                new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 })
             );
             caboVermelho.rotation.x = Math.PI / 2;
-            caboVermelho.position.set(0.072, -0.006, 0.505);
+            caboVermelho.position.set(0.072, -0.008, 0.515);
 
             rxGroup.add(caboPreto, caboVermelho);
             return rxGroup;
         }
 
         const carGroup = new THREE.Group();
-        carGroup.position.set(0, 0, POS_Z_PLATAFORMA + (distance - 0.45) * 1.1);
+        carGroup.position.set(0, 0, POS_Z_PLATAFORMA + ((distance - 45.0) / 100.0) * 1.1);
 
         const receptorEV = criarReceptorPassivoEV();
-        receptorEV.position.set(0, 0.138, 0);
+        receptorEV.position.set(0, 0.105, 0);
         carGroup.add(receptorEV);
 
-        atualizarProgressoSplash(65, "Carregando modelo 3D do veículo elétrico...");
+        (function criarSombraContatoCarro() {
+            const sCanvas = document.createElement("canvas");
+            sCanvas.width = 256; sCanvas.height = 512;
+            const sCtx = sCanvas.getContext("2d");
+            const sGrad = sCtx.createRadialGradient(128, 256, 40, 128, 256, 230);
+            sGrad.addColorStop(0.0, "rgba(0, 0, 0, 0.72)");
+            sGrad.addColorStop(0.65, "rgba(0, 0, 0, 0.35)");
+            sGrad.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+            sCtx.fillStyle = sGrad;
+            sCtx.fillRect(0, 0, 256, 512);
+
+            const sombraContato = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.15, 3.85),
+                new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sCanvas), transparent: true, depthWrite: false })
+            );
+            sombraContato.rotation.x = -Math.PI / 2;
+            sombraContato.position.y = 0.016;
+            carGroup.add(sombraContato);
+        })();
+
+        atualizarProgressoSplash(65, "Carregando modelo 3D do veículo elétrico na Vaga 01...");
 
         const gltfLoader = new THREE.GLTFLoader();
         gltfLoader.load(
@@ -2128,10 +2687,19 @@
                 carModel.position.y += (carModel.position.y - center.y);
                 carModel.position.z += (carModel.position.z - center.z);
                 carModel.scale.set(3.4 / size.z, 3.4 / size.z, 3.4 / size.z);
-                carModel.traverse((node) => { if (node.isMesh) node.castShadow = true; });
+                carModel.traverse((node) => {
+                    if (node.isMesh) {
+                        node.castShadow = true;
+                        node.receiveShadow = true;
+                        if (node.material) node.material.envMapIntensity = 1.25;
+                    }
+                });
                 carGroup.add(carModel);
 
-                carModel.updateMatrixWorld(true);
+                const savedZ = carGroup.position.z;
+                carGroup.position.set(0, 0, 0);
+                carGroup.updateMatrixWorld(true);
+
                 let minBellyY = Infinity;
                 const vTemp = new THREE.Vector3();
                 carModel.traverse((node) => {
@@ -2139,57 +2707,71 @@
                         const pos = node.geometry.attributes.position;
                         for (let i = 0; i < pos.count; i++) {
                             vTemp.fromBufferAttribute(pos, i).applyMatrix4(node.matrixWorld);
-                            if (Math.abs(vTemp.x) < 0.45 && Math.abs(vTemp.z) < 0.75 && vTemp.y < minBellyY) {
+                            if (Math.abs(vTemp.x) < 0.42 && Math.abs(vTemp.z) < 0.70 && vTemp.y < minBellyY) {
                                 minBellyY = vTemp.y;
                             }
                         }
                     }
                 });
-                if (minBellyY < Infinity) receptorEV.position.y = minBellyY;
+
+                carGroup.position.z = savedZ;
+                receptorEV.position.y = minBellyY < Infinity ? Math.max(0.068, minBellyY - 0.018) : 0.092;
                 finalizarSplash();
             },
             undefined,
             () => {
                 const chassi = new THREE.Mesh(
                     new THREE.BoxGeometry(1.7, 0.65, 3.4),
-                    new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.5, roughness: 0.25 })
+                    new THREE.MeshPhysicalMaterial({ color: 0x0284c7, metalness: 0.6, roughness: 0.2, clearcoat: 1.0 })
                 );
                 chassi.position.y = 0.52;
                 chassi.castShadow = true;
                 const cabine = new THREE.Mesh(
                     new THREE.BoxGeometry(1.5, 0.65, 1.8),
-                    new THREE.MeshStandardMaterial({ color: 0x0f172a, transparent: true, opacity: 0.85 })
+                    new THREE.MeshPhysicalMaterial({ color: 0x0f172a, transparent: true, opacity: 0.85, roughness: 0.1 })
                 );
                 cabine.position.set(0, 1.12, -0.2);
                 const rodaGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.25, 24);
                 rodaGeo.rotateZ(Math.PI / 2);
-                const rodaMat = new THREE.MeshStandardMaterial({ color: 0x151515 });
+                const rodaMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 });
                 [[-0.85, 1], [0.85, 1], [-0.85, -1], [0.85, -1]].forEach(([rx, rz]) => {
                     const r = new THREE.Mesh(rodaGeo, rodaMat);
                     r.position.set(rx, 0.28, rz);
                     carGroup.add(r);
                 });
                 carGroup.add(chassi, cabine);
-                receptorEV.position.y = 0.195;
+                receptorEV.position.y = 0.175;
                 finalizarSplash();
             }
         );
         scene.add(carGroup);
 
         // ============================================================
-        // 12. LÓGICA DE POSICIONAMENTO (ESTADOS 1, 2 E 3) E MQTT
+        // 13. LÓGICA DE POSICIONAMENTO (ESTADOS 1, 2 E 3) E MQTT REAL
         // ============================================================
+        let pulsoLedTxTimer = 0;
+        function acionarPulsoLedESP32() {
+            pulsoLedTxTimer = 0.20;
+            espLedTxMat.color.setHex(0x00e676);
+            espLedTxMat.emissive.setHex(0x00e676);
+            espLedTxMat.emissiveIntensity = 2.2;
+        }
+
         function processarDistancia(valorRecebido) {
             const d = parseFloat(valorRecebido);
             if (isNaN(d)) return;
 
-            distance = Math.max(0.10, d);
-            const distFormatada = distance.toFixed(2) + " m";
+            distance = Math.max(2.0, d);
+            const distFormatada = distance.toFixed(1) + " cm";
             document.getElementById("dist-val").innerText = distFormatada;
             document.getElementById("pill-dist-badge").innerText = distFormatada;
-            document.getElementById("sim-dist-slider").value = Math.min(3.50, Math.max(0.40, distance)).toFixed(2);
+            document.getElementById("sim-dist-slider").value = Math.min(350.0, Math.max(5.0, distance)).toFixed(1);
 
-            carGroup.position.z = POS_Z_PLATAFORMA + (distance - 0.45) * 1.1;
+            // Converte cm para metros na escala do cenário 3D (divide por 100)
+            const distMetros3D = (distance - 45.0) / 100.0;
+            carGroup.position.z = POS_Z_PLATAFORMA + distMetros3D * 1.1;
+            underCarLight.position.set(0, 0.015, carGroup.position.z);
+
             if (modoCameraAtual === "acoplamento") {
                 controls.target.set(0, receptorEV.position.y - 0.02, carGroup.position.z);
             }
@@ -2221,20 +2803,20 @@
                 elStateMsg.innerText = "Aguardando Processo Físico de Carregamento.";
                 elStateBox.style.borderColor = "rgba(0, 230, 118, 0.5)";
 
-                elAlert.innerText = "✅ Veículo corretamente alinhado.";
+                elAlert.innerText = "✅ Veículo corretamente alinhado na Vaga 01.";
                 elAlert.style.background = "rgba(0, 230, 118, 0.18)";
                 elAlert.style.borderColor = "rgba(0, 230, 118, 0.55)";
                 elAlert.style.color = "#00e676";
 
                 atualizarLEDsModuloIndutor(true, 0x00e676, "#00e676");
-                atualizarDisplayTotem("POSICAO VALIDADA", "DIST: " + distance.toFixed(2) + "m", "#00a8ff");
+                atualizarDisplayTotem("POSICAO VALIDADA", "DIST: " + distance.toFixed(1) + "cm", "#00a8ff");
 
                 if (!notificacaoPosicaoEnviada) {
                     notificacaoPosicaoEnviada = true;
                     exibirNotificacao({
                         titulo: "Posicionamento Confirmado",
                         subtitulo: "Veículo alinhado com a base transmissora.",
-                        descricao: "Pronto para carregamento por indução.",
+                        descricao: "Pronto para carregamento por indução no posto Plug & Charge.",
                         tipo: "success",
                         icone: "✓",
                         duracao: 5000
@@ -2253,7 +2835,7 @@
 
                 elStateTitle.innerText = "VEÍCULO DETECTADO";
                 elStateTitle.style.color = "#ffbb00";
-                elStateMsg.innerText = "Veículo detectado.";
+                elStateMsg.innerText = "Veículo detectado na Vaga 01.";
                 elStateBox.style.borderColor = "rgba(255, 187, 0, 0.5)";
 
                 elAlert.innerText = "⚠ Ajuste o posicionamento do veículo.";
@@ -2262,7 +2844,7 @@
                 elAlert.style.color = "#ffbb00";
 
                 atualizarLEDsModuloIndutor(false, 0xffbb00, "#ffbb00");
-                atualizarDisplayTotem("VEICULO DETECTADO", "DIST: " + distance.toFixed(2) + "m", "#ffbb00");
+                atualizarDisplayTotem("VEICULO DETECTADO", "DIST: " + distance.toFixed(1) + "cm", "#ffbb00");
 
             } else {
                 elDet.innerText = "NÃO";
@@ -2285,7 +2867,7 @@
                 elAlert.style.color = "#ff8080";
 
                 atualizarLEDsModuloIndutor(false, 0xff4d4d, "#ff4d4d");
-                atualizarDisplayTotem("AGUARDANDO EV", "DIST: " + distance.toFixed(2) + "m", "#ff4d4d");
+                atualizarDisplayTotem("AGUARDANDO EV", "DIST: " + distance.toFixed(1) + "cm", "#ff4d4d");
             }
         }
 
@@ -2296,6 +2878,12 @@
             const elEsp = document.getElementById("esp-status");
             elEsp.innerText = "Online";
             elEsp.className = "status-pill pill-ok";
+
+            // Acende LED Wi-Fi/MQTT azul e pisca LED TX verde na placa ESP32-S3 do totem central
+            espLedWifiMat.color.setHex(0x00f2ff);
+            espLedWifiMat.emissive.setHex(0x00f2ff);
+            espLedWifiMat.emissiveIntensity = 1.9;
+            acionarPulsoLedESP32();
 
             if (!espOnline) {
                 espOnline = true;
@@ -2315,6 +2903,7 @@
                     espOnline = false;
                     elEsp.innerText = "Sem Sinal";
                     elEsp.className = "status-pill pill-warn";
+                    espLedWifiMat.emissiveIntensity = 0.0;
                     exibirNotificacao({
                         titulo: "Sinal da Placa Interrompido",
                         subtitulo: "ESP32-S3 parou de enviar leituras.",
@@ -2371,29 +2960,49 @@
 
             if (modo === "sensor") {
                 document.getElementById("btn-cam-sensor").classList.add("active-cam");
-                camera.position.set(0.18, 0.84, -0.35);
-                controls.target.set(0, 0.78, -0.83);
+                const posBase = new THREE.Vector3(0.24, 0.86, -0.15);
+                const alvo = new THREE.Vector3(0, 0.78, -0.83);
+                camera.position.copy(ajustarEnquadramentoResponsivo(posBase, alvo, 1.25));
+                controls.target.copy(alvo);
+            } else if (modo === "esp32") {
+                document.getElementById("btn-cam-esp32").classList.add("active-cam");
+                const posBase = new THREE.Vector3(0.24, 1.52, -0.05);
+                const alvo = new THREE.Vector3(0, 1.48, -0.83);
+                camera.position.copy(ajustarEnquadramentoResponsivo(posBase, alvo, 1.25));
+                controls.target.copy(alvo);
             } else if (modo === "acoplamento") {
                 document.getElementById("btn-cam-acoplamento").classList.add("active-cam");
-                camera.position.set(1.35, 0.14, carGroup.position.z + 0.55);
-                controls.target.set(0, receptorEV.position.y - 0.02, carGroup.position.z);
+                const posBase = new THREE.Vector3(1.35, 0.08, carGroup.position.z + 0.55);
+                const alvo = new THREE.Vector3(0, receptorEV.position.y - 0.01, carGroup.position.z);
+                camera.position.copy(ajustarEnquadramentoResponsivo(posBase, alvo, 1.25));
+                controls.target.copy(alvo);
             } else if (modo === "poste") {
                 document.getElementById("btn-cam-poste").classList.add("active-cam");
-                camera.position.set(3.2, 5.4, 8.8);
-                controls.target.set(-7.5, 4.4, -1.2);
+                const posBase = new THREE.Vector3(-4.0, 5.2, 16.5);
+                const alvo = new THREE.Vector3(-11.5, 4.4, 8.35);
+                camera.position.copy(ajustarEnquadramentoResponsivo(posBase, alvo, 1.45));
+                controls.target.copy(alvo);
             } else {
                 document.getElementById("btn-cam-geral").classList.add("active-cam");
-                camera.position.set(10.2, 5.8, 12.2);
-                controls.target.set(0, 1.1, 1.8);
+                const posBase = new THREE.Vector3(10.8, 5.8, 13.0);
+                const alvo = new THREE.Vector3(0, 1.1, 1.8);
+                camera.position.copy(ajustarEnquadramentoResponsivo(posBase, alvo, 1.55));
+                controls.target.copy(alvo);
+            }
+
+            if (window.innerWidth <= 960) {
+                document.getElementById("floating-cam-menu").classList.remove("open");
+                document.getElementById("floating-car-btn").classList.remove("menu-open");
             }
         }
 
         function resetarSimulacao() {
             notificacaoPosicaoEnviada = false;
-            processarDistancia(3.50);
+            processarDistancia(350.0);
         }
 
-        processarDistancia(3.50);
+        camera.position.copy(ajustarEnquadramentoResponsivo(new THREE.Vector3(10.8, 5.8, 13.0), new THREE.Vector3(0, 1.1, 1.8), 1.55));
+        processarDistancia(350.0);
 
         const clock = new THREE.Clock();
 
@@ -2401,7 +3010,16 @@
             requestAnimationFrame(animate);
             const dt = clock.getDelta();
 
-            const alcanceVisual = Math.min(2.6, Math.max(0.45, distance));
+            if (pulsoLedTxTimer > 0) {
+                pulsoLedTxTimer -= dt;
+                if (pulsoLedTxTimer <= 0) {
+                    espLedTxMat.color.setHex(0x0f3b26);
+                    espLedTxMat.emissive.setHex(0x000000);
+                    espLedTxMat.emissiveIntensity = 0.0;
+                }
+            }
+
+            const alcanceVisual = Math.min(2.6, Math.max(0.45, distance / 100.0));
             ondasUltrassonicas.forEach((o) => {
                 o.fase = (o.fase + dt * 0.9) % 1;
                 o.mesh.position.z = 0.48 + o.fase * alcanceVisual;
@@ -2413,26 +3031,31 @@
             aneisFluxoWPT.forEach((a) => {
                 if (indutorConectado) {
                     a.fase = (a.fase + dt * 1.15) % 1;
-                    a.mesh.position.y = 0.03 + a.fase * 0.10;
+                    a.mesh.position.y = 0.03 + a.fase * 0.11;
                     const esc = 0.85 + a.fase * 0.35;
                     a.mesh.scale.set(esc, esc, 1);
-                    a.mesh.material.opacity = Math.sin(a.fase * Math.PI) * 0.65;
+                    a.mesh.material.opacity = Math.sin(a.fase * Math.PI) * 0.72;
                 } else {
                     a.mesh.material.opacity = 0;
                 }
             });
 
             controls.update();
-            renderer.render(scene, camera);
+            if (composer) composer.render();
+            else renderer.render(scene, camera);
         }
         animate();
 
-        window.addEventListener("resize", () => {
+        function atualizarRedimensionamento() {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
             renderer.setSize(window.innerWidth, window.innerHeight);
-        });
+            if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+            manterWidgetDentroDaTela();
+        }
+        window.addEventListener("resize", atualizarRedimensionamento);
+        window.addEventListener("orientationchange", () => setTimeout(atualizarRedimensionamento, 150));
     </script>
 </body>
 </html>
